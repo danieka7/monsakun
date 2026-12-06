@@ -1,14 +1,24 @@
+// Titik masuk API Monsakun (Express + MongoDB Atlas).
+// `npm run dev` membaca variabel dari file .env; `npm start` memakai variabel yang diset di server hosting.
 import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import dns from "node:dns";
+// Model cukup di-import agar Mongoose membuat collection dan index-nya saat terhubung.
+import "./models/User.js";
+import "./models/Level.js";
+import "./models/Problem.js";
+import "./models/Attempt.js";
 
+// Pakai DNS publik karena alamat mongodb+srv:// Atlas sering gagal di-resolve oleh DNS bawaan jaringan lokal.
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
 const app = express();
-app.use(cors());
-app.use(express.json());
+app.use(cors()); // izinkan frontend React (beda origin/port) memanggil API ini
+app.use(express.json()); // baca body request berformat JSON ke req.body
 
+// Endpoint cek: dipakai untuk memastikan server hidup.
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 
+// Sambungkan ke database dulu, baru server menerima request.
 await mongoose.connect(process.env.MONGODB_URI);
 app.listen(process.env.PORT || 3000, () => console.log("API jalan"));
