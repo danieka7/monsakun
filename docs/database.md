@@ -97,7 +97,7 @@ Minimal 3 level: 1 = penjumlahan & pengurangan, 2 = perkalian & pembagian, 3 = s
 | `order` | Number 1-10, wajib | Unik bersama `levelId` |
 | `instruction` | String, wajib | Tugas untuk siswa |
 | `expression` | String, wajib | Contoh `5 + 3` atau `4 x 3 - 2` |
-| `slotCount` | Number, wajib | 3 untuk soal satu langkah, 5 untuk dua langkah |
+| `slotCount` | Number, wajib | 3 untuk soal satu langkah, 4 untuk dua langkah |
 | `cards` | Array subdokumen, wajib | Semua kartu, termasuk pengecoh |
 | `cards[].key` | String | ID kartu di dalam soal, contoh `c1` |
 | `cards[].text` | String | Kalimat kartu |
