@@ -20,7 +20,7 @@ erDiagram
         string username UK
         string passwordHash
         string role "student | teacher"
-        number grade "4 | 5 | 6"
+        number grade "4"
         string className
         date createdAt
     }
@@ -72,8 +72,8 @@ Jawaban benar disimpan sebagai daftar urutan kartu, sehingga satu soal bisa puny
 | `username` | String, wajib, unik | Untuk login |
 | `passwordHash` | String, wajib | Hash bcrypt, jangan simpan password asli |
 | `role` | String, enum `student`, `teacher` | `teacher` = admin/pembuat soal |
-| `grade` | Number, enum 4/5/6 | Hanya untuk siswa |
-| `className` | String | Contoh `5A`, untuk uji coba satu kelas dan filter ranking |
+| `grade` | Number, enum 4 | Hanya untuk siswa; selalu 4, diisi server saat register |
+| `className` | String | Contoh `4A`, untuk uji coba satu kelas dan filter ranking |
 | `createdAt`, `updatedAt` | Date | `timestamps: true` |
 
 ### `levels`
@@ -84,7 +84,7 @@ Jawaban benar disimpan sebagai daftar urutan kartu, sehingga satu soal bisa puny
 | `number` | Number, wajib, unik | Urutan level; level N terbuka jika level N-1 selesai |
 | `title` | String, wajib | Contoh `Penjumlahan` |
 | `description` | String | |
-| `grade` | Number | Kelas sasaran |
+| `grade` | Number, enum 4 | Kelas sasaran |
 
 Minimal 3 level: 1 = penjumlahan & pengurangan, 2 = perkalian & pembagian, 3 = soal dua langkah (campuran).
 

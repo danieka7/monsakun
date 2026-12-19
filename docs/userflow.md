@@ -39,7 +39,7 @@ flowchart TD
     G -- teacher --> I[Dashboard Guru]
 
     A -- Daftar --> J[Halaman Daftar]
-    J --> K[Isi nama, username, password, kelas 4/5/6, nama kelas]
+    J --> K[Isi nama, username, password, nama kelas]
     K --> M{Username sudah dipakai?}
     M -- Ya --> N[Pesan: username sudah dipakai] --> K
     M -- Tidak --> O[Akun dibuat, role = student] --> A

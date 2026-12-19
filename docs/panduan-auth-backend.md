@@ -147,16 +147,13 @@ function makeToken(user) {
 
 // POST /api/auth/register: siswa mendaftar sendiri.
 router.post("/register", async (req, res) => {
-  const { name, username, password, grade, className } = req.body ?? {};
+  const { name, username, password, className } = req.body ?? {};
 
   if (!isText(name) || !isText(username) || !isText(password)) {
     return res.status(400).json({ message: "Nama, username, dan password wajib diisi" });
   }
   if (password.length < 6) {
     return res.status(400).json({ message: "Password minimal 6 karakter" });
-  }
-  if (![4, 5, 6].includes(Number(grade))) {
-    return res.status(400).json({ message: "Kelas harus 4, 5, atau 6" });
   }
 
   const exists = await User.exists({ username: username.trim().toLowerCase() });
@@ -168,7 +165,7 @@ router.post("/register", async (req, res) => {
     username,
     passwordHash: await bcrypt.hash(password, 10),
     role: "student",
-    grade: Number(grade),
+    grade: 4, // aplikasi ini hanya untuk siswa kelas 4, jadi kelas tidak diambil dari body
     className,
   });
 
@@ -273,7 +270,7 @@ Hapus lewat menu Browse Collections di Atlas jika tidak diperlukan lagi.
 **a. Daftar siswa.** Harus mendapat `token` dan `user` dengan `role` = `student`.
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/register -ContentType "application/json" -Body (@{ name = "Budi"; username = "budi"; password = "rahasia1"; grade = 5; className = "5A" } | ConvertTo-Json)
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/auth/register -ContentType "application/json" -Body (@{ name = "Budi"; username = "budi"; password = "rahasia1"; className = "4A" } | ConvertTo-Json)
 ```
 
 **b. Login.** Token disimpan ke variabel `$login`.
@@ -294,7 +291,7 @@ Invoke-RestMethod -Uri http://localhost:3000/api/auth/me -Headers @{ Authorizati
 |---|---|
 | Daftar lagi dengan username `budi` | 409 Username sudah dipakai |
 | Daftar dengan password `123` | 400 Password minimal 6 karakter |
-| Daftar dengan `grade` = 7 | 400 Kelas harus 4, 5, atau 6 |
+| Daftar dengan `"grade": 6` | Berhasil, tetapi `grade` tetap `4` |
 | Daftar dengan `"role": "teacher"` | Berhasil, tetapi `role` tetap `student` |
 | Login dengan password salah | 401 Username atau password salah |
 | `GET /api/auth/me` tanpa header Authorization | 401 Harus login dulu |

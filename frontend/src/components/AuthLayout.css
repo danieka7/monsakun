@@ -1,0 +1,196 @@
+/* GAYA HALAMAN LOGIN DAN DAFTAR */
+/* diimport di frontend/src/components/AuthLayout.jsx */
+/* warna dan font memakai variabel dari frontend/src/index.css */
+
+/* latar layar penuh, kartu diletakkan di tengah */
+.auth-page {
+  min-height: 100vh; /* minimal setinggi layar */
+  display: grid; /* grid + place-items untuk menengahkan kartu */
+  place-items: center;
+  padding: 24px; /* jarak kartu dari tepi layar */
+  /* warna mint + gambar pola, dari frontend/src/assets/texturebackground-pattern.svg */
+  background: var(--mint) url("../assets/texturebackground-pattern.svg")
+    center / cover;
+}
+
+/* kartu putih dua kolom */
+.auth-card {
+  width: min(1246px, 100%); /* lebar desain 1246px, mengecil di layar sempit */
+  min-height: min(
+    850px,
+    100vh - 48px
+  ); /* tinggi desain 850px, tidak melebihi layar */
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* dua kolom sama lebar */
+  gap: 40px; /* jarak panel kuning ke kolom form */
+  padding: 40px; /* jarak isi ke tepi kartu */
+  background: #fff;
+  border-radius: 60px; /* sudut membulat */
+}
+
+/* panel kuning kolom kiri */
+.auth-panel {
+  position: relative; /* acuan posisi untuk gambar puzzle */
+  overflow: hidden; /* potong puzzle yang keluar dari panel */
+  padding: 56px 50px;
+  background: var(--yellow);
+  border-radius: 40px;
+}
+
+/* judul "Are you ready?" */
+.auth-panel h2 {
+  font-family: var(--heading-font);
+  font-size: 64px;
+  line-height: 1.1; /* jarak antar baris rapat */
+  color: var(--red);
+}
+
+/* kalimat ajakan di bawah judul */
+.auth-panel p {
+  margin-top: 24px;
+  max-width: 440px;
+  font-size: 22px;
+}
+
+/* gambar puzzle menempel di bagian bawah panel */
+.auth-puzzle {
+  position: absolute;
+  left: 0;
+  bottom: 30px;
+  width: 100%;
+}
+
+/* kolom kanan: isi disusun vertikal dan ditengahkan */
+.auth-form-side {
+  display: flex;
+  flex-direction: column; /* susun dari atas ke bawah */
+  align-items: center; /* tengah secara horizontal */
+  justify-content: center; /* tengah secara vertikal */
+  text-align: center;
+}
+
+/* ukuran logo */
+.auth-logo {
+  width: 220px;
+}
+
+/* slogan di bawah logo */
+.auth-tagline {
+  font-size: 18px;
+}
+
+/* judul "Masuk" / "Daftar" */
+.auth-form-side h1 {
+  margin: 24px 0 28px; /* jarak dari slogan dan ke field pertama */
+  font-family: var(--heading-font);
+  font-size: 34px;
+}
+
+/* form: field disusun vertikal dengan jarak sama */
+.auth-form {
+  width: 100%;
+  max-width: 490px; /* lebar field sesuai desain */
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* jarak antar field */
+}
+
+/* kotak input bulat berisi ikon + input */
+.field {
+  display: flex; /* ikon, input, tombol mata dalam satu baris */
+  align-items: center;
+  gap: 12px; /* jarak ikon ke teks */
+  height: 68px;
+  padding: 0 28px;
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: 999px; /* angka besar = ujung bulat penuh */
+}
+
+/* garis merah saat input di dalamnya sedang diketik */
+.field:focus-within {
+  border: 2px solid var(--red);
+}
+
+/* ukuran ikon di dalam field */
+.field img {
+  width: 22px;
+}
+
+/* input asli dibuat transparan; tampilannya diambil dari .field */
+.field input {
+  flex: 1; /* isi sisa ruang di antara ikon dan tombol mata */
+  min-width: 0; /* supaya input bisa mengecil di layar sempit */
+  border: 0;
+  background: transparent;
+  font: inherit; /* pakai font League Spartan dari body */
+  font-size: 16px;
+  outline: none; /* penanda fokus sudah ditangani .field:focus-within */
+}
+
+/* tombol mata tanpa gaya tombol bawaan */
+.field-eye {
+  display: flex;
+  padding: 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* pesan error merah di bawah field terakhir */
+.auth-error {
+  display: flex; /* ikon dan teks sejajar */
+  align-items: center;
+  gap: 6px;
+  margin-top: -6px; /* lebih dekat ke field di atasnya */
+  padding-left: 30px; /* sejajar dengan ikon field */
+  font-size: 14px;
+  color: #d93025;
+}
+
+/* ukuran ikon tanda seru */
+.auth-error img {
+  width: 16px;
+}
+
+/* tombol Masuk / Daftar */
+.auth-submit {
+  height: 68px; /* sama tinggi dengan field */
+  border: 0;
+  border-radius: 999px;
+  background: var(--mint);
+  font-family: var(--heading-font);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+/* tampilan tombol saat memproses */
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* baris "Belum punya akun? Daftar" */
+.auth-switch {
+  margin-top: 28px;
+  font-size: 18px;
+}
+
+/* link merah, bukan mint: mint di atas putih kontrasnya terlalu rendah */
+.auth-switch a {
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* layar HP dan tablet kecil: panel kuning disembunyikan, tampil form saja */
+@media (max-width: 900px) {
+  .auth-card {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    padding: 24px;
+    border-radius: 32px;
+  }
+  .auth-panel {
+    display: none;
+  }
+}
