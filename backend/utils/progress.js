@@ -20,7 +20,7 @@ export async function getLevelsWithProgress(userId) {
       solvedIds.has(String(p._id)),
     ).length;
     const unlocked = previousDone;
-    previousDone = solvedCount === total;
+    previousDone = unlocked && solvedCount === total;
     return {
       id: level._id,
       number: level.number,
@@ -32,4 +32,8 @@ export async function getLevelsWithProgress(userId) {
       unlocked,
     };
   });
+}
+export async function getLevelProgress(userId, levelId) {
+  const levels = await getLevelsWithProgress(userId);
+  return levels.find((level) => String(level.id) === String(levelId)) ?? null;
 }
