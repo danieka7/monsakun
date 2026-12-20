@@ -22,6 +22,46 @@ function respondToSaveError(error, res) {
     return res.status(409).json({ message: "conflict" });
   throw error;
 }
+function toProblemSummary(problem) {
+  return {
+    id: problem._id,
+    levelId: problem.levelId,
+    order: problem.order,
+    instruction: problem.instruction,
+    expression: problem.expression,
+    slotCount: problem.slotCount,
+    published: problem.published,
+  };
+}
+function toProblemDetail(problem) {
+  return {
+    ...toProblemSummary(problem),
+    cards: problem.cards,
+    answers: problem.answers,
+  };
+}
+function pickProblemField(body) {
+  const { order, instruction, expression, slotCount, cards, answers } =
+    body ?? {};
+
+  return {
+    order,
+    instruction,
+    expression,
+    slotCount,
+    cards,
+    answers,
+  };
+}
+router.get("/levels/:levelId/problems", teacherOnly, async (req, res) => {
+  const { levelId } = req.params;
+  if (!mongoose.isValidObjectId(levelId))
+    return res.status(404).json({ message: "not found" });
+  const level = await Level.findById(levelId);
+  if (!level) return res.status(404).json({ message: "not found" });
+  const problems = await Problem.find({ levelId }).sort({ order: 1 });
+  res.json(problems.map(toProblemSummary));
+});
 router.get("/levels", teacherOnly, async (req, res) => {
   const levels = await Level.find().sort({ number: 1 });
   const problems = await Problem.find().select("levelId published");
@@ -36,6 +76,31 @@ router.get("/levels", teacherOnly, async (req, res) => {
     };
   });
   res.json(levelList);
+});
+router.get("/problems/:problemId", teacherOnly, async (req, res) => {
+  const { problemId } = req.params;
+  if (!mongoose.isValidObjectId(problemId))
+    return res.status(404).json({ message: "not found" });
+  const problem = await Problem.findById(problemId);
+  if (!problem) return res.status(404).json({ message: "not found" });
+  res.json(toProblemDetail(problem));
+});
+router.post("/levels/:levelId/problems", teacherOnly, async (req, res) => {
+  const { levelId } = req.params;
+  if (!mongoose.isValidObjectId(levelId))
+    return res.status(404).json({ message: "not found" });
+  const level = await Level.findById(levelId);
+  if (!level) return res.status(404).json({ message: "not found" });
+  try {
+    const problem = await Problem.create({
+      ...pickProblemField(req.body),
+      levelId,
+      createdBy: req.user.userId,
+    });
+    return res.status(201).json(toProblemDetail(problem));
+  } catch (error) {
+    return respondToSaveError(error, res);
+  }
 });
 router.post("/levels", teacherOnly, async (req, res) => {
   const { number, title, description, grade } = req.body ?? {};
