@@ -60,7 +60,7 @@ router.get("/problems/:problemId", studentOnly, async (req, res) => {
   if (!level.unlocked)
     return res
       .status(403)
-      .json({ message: "Selesaikan levell sebelumnya dulu" });
+      .json({ message: "Selesaikan level sebelumnya dulu" });
   const solved = await Attempt.exists({
     userId: req.user.userId,
     problemId,
@@ -94,9 +94,9 @@ router.post("/attempts", studentOnly, async (req, res) => {
       .status(400)
       .json({ message: `Pilih tepat ${problem.slotCount} kartu` });
   const levelBefore = await getLevelProgress(req.user.userId, problem.levelId);
-  if (!levelBefore) return res.status(403).json({ message: "Selesaikan soal sebelumnya dulu" });
+  if (!levelBefore) return res.status(403).json({ message: "Selesaikan level sebelumnya dulu" });
   if (!levelBefore.unlocked)
-    return res.status(403).json({ message: "Selesaikan soal sebelumnya dulu" });
+    return res.status(403).json({ message: "Selesaikan level sebelumnya dulu" });
   const isCorrect = problem.isCorrect(selectedCards);
   await Attempt.create({
     userId: req.user.userId,

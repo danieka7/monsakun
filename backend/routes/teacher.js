@@ -27,7 +27,7 @@ function respondToSaveError(error, res) {
     }));
     return res.status(400).json({ errors, message: "Data tidak valid" });
   } else if (error.code === 11000)
-    return res.status(409).json({ message: "Nomor sudah terpakai" });
+    return res.status(409).json({ message: "Nomor sudah dipakai" });
   throw error;
 }
 function toProblemSummary(problem) {
