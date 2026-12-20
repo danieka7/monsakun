@@ -9,6 +9,16 @@ router.get("/levels", requireAuth, requireRole("student"), async (req, res) => {
   res.json(await getLevelsWithProgress(req.user.userId));
 });
 const studentOnly = [requireAuth, requireRole("student")];
+function shuffle(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const temp = result[i];
+    result[i] = result[j];
+    result[j] = temp;
+  }
+  return result;
+}
 router.get("/levels/:levelId/problems", studentOnly, async (req, res) => {
   const { levelId } = req.params;
   if (!mongoose.isValidObjectId(levelId))
@@ -32,5 +42,65 @@ router.get("/levels/:levelId/problems", studentOnly, async (req, res) => {
     solved: solvedIds.has(String(p._id)),
   }));
   res.json({ level, problems: problemList });
+});
+router.get("/problems/:problemId", studentOnly, async (req, res) => {
+  const { problemId } = req.params;
+  if (!mongoose.isValidObjectId(problemId))
+    return res.status(404).json({ message: "soal tidak ditemukan" });
+  const problem =
+    (await Problem.findOne({ _id: problemId, published: true })) ?? null;
+  if (!problem) return res.status(404).json({ message: "not found" });
+  const level =
+    (await getLevelProgress(req.user.userId, problem.levelId)) ?? null;
+  if (!level) return res.status(404).json({ message: "not found" });
+  if (!level.unlocked) return res.status(403).json({ message: "forbidden" });
+  const solved = await Attempt.exists({
+    userId: req.user.userId,
+    problemId,
+    isCorrect: true,
+  });
+  res.json({
+    id: problem._id,
+    levelId: problem.levelId,
+    order: problem.order,
+    instruction: problem.instruction,
+    expression: problem.expression,
+    slotCount: problem.slotCount,
+    cards: shuffle(problem.cards.map((c) => ({ key: c.key, text: c.text }))),
+    solved: Boolean(solved),
+  });
+});
+
+router.post("/attempts", studentOnly, async (req, res) => {
+  const { problemId, selectedCards } = req.body ?? {};
+  if (!mongoose.isValidObjectId(problemId))
+    return res.status(404).json({ message: "not found" });
+  const problem = await Problem.findOne({ _id: problemId, published: true });
+  if (!problem) return res.status(404).json({ message: "not found" });
+  const isValidSelection =
+    Array.isArray(selectedCards) &&
+    selectedCards.length === problem.slotCount &&
+    selectedCards.every((key) => typeof key === "string");
+  if (!isValidSelection)
+    return res.status(400).json({ message: "bad request" });
+  const levelBefore = await getLevelProgress(req.user.userId, problem.levelId);
+  if (!levelBefore) return res.status(403).json({ message: "forbidden" });
+  if (!levelBefore.unlocked)
+    return res.status(403).json({ message: "forbidden" });
+  const isCorrect = problem.isCorrect(selectedCards);
+  await Attempt.create({
+    userId: req.user.userId,
+    problemId,
+    levelId: problem.levelId,
+    selectedCards,
+    isCorrect,
+  });
+  const levelAfter = await getLevelProgress(req.user.userId, problem.levelId);
+  res.status(201).json({
+    isCorrect,
+    solvedCount: levelAfter.solvedCount,
+    total: levelAfter.total,
+    levelCompleted: levelAfter.solvedCount === levelAfter.total,
+  });
 });
 export default router;
