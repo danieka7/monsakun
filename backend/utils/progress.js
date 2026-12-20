@@ -20,7 +20,7 @@ export async function getLevelsWithProgress(userId) {
       solvedIds.has(String(p._id)),
     ).length;
     const unlocked = previousDone;
-    previousDone = unlocked && solvedCount === total;
+    previousDone = unlocked && total > 0 && solvedCount === total;
     return {
       id: level._id,
       number: level.number,

@@ -37,10 +37,15 @@ function makeToken(user) {
 router.post("/register", async (req, res) => {
   const { name, username, password, grade, className } = req.body ?? {};
 
-  if (!isText(name) || !isText(username) || !isText(password)) {
+  if (
+    !isText(name) ||
+    !isText(username) ||
+    !isText(password) ||
+    !isText(className)
+  ) {
     return res
       .status(400)
-      .json({ message: "Nama, username, dan password wajib diisi" });
+      .json({ message: "Nama, username, password dan kelas wajib diisi" });
   }
   if (password.length < 6) {
     return res.status(400).json({ message: "Password minimal 6 karakter" });
@@ -53,17 +58,21 @@ router.post("/register", async (req, res) => {
   if (exists) {
     return res.status(409).json({ message: "Username sudah dipakai" });
   }
-
-  const user = await User.create({
-    name,
-    username,
-    passwordHash: await bcrypt.hash(password, 10),
-    role: "student",
-    grade: Number(grade),
-    className,
-  });
-
-  res.status(201).json({ token: makeToken(user), user: publicUser(user) });
+  try {
+    const user = await User.create({
+      name,
+      username,
+      passwordHash: await bcrypt.hash(password, 10),
+      role: "student",
+      grade: Number(grade),
+      className,
+    });
+    res.status(201).json({ token: makeToken(user), user: publicUser(user) });
+  } catch (error) {
+    if (error.code === 11000)
+      return res.status(409).json({ message: "Username sudah dipakai" });
+    throw error;
+  }
 });
 
 // post /api/auth/login

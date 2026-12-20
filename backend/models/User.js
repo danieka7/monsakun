@@ -15,7 +15,7 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true }, // hasil hash bcrypt, jangan simpan password asli
     role: { type: String, enum: ["student", "teacher"], default: "student" },
     grade: { type: Number, enum: [4, 5, 6] }, // kelas sekolah, hanya diisi untuk siswa
-    className: { type: String, trim: true }, // contoh "5A", untuk filter ranking dan pantauan guru
+    className: { type: String, trim: true, uppercase: true }, // contoh "5A", untuk filter ranking dan pantauan guru
   },
   { timestamps: true }, // tambah createdAt dan updatedAt otomatis
 );
