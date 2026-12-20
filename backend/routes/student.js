@@ -22,10 +22,13 @@ function shuffle(items) {
 router.get("/levels/:levelId/problems", studentOnly, async (req, res) => {
   const { levelId } = req.params;
   if (!mongoose.isValidObjectId(levelId))
-    return res.status(404).json({ message: "not found" });
+    return res.status(404).json({ message: "Level tidak ditemukan" });
   const level = await getLevelProgress(req.user.userId, levelId);
-  if (!level) return res.status(404).json({ message: "not found" });
-  if (!level.unlocked) return res.status(403).json({ message: "unauthorize" });
+  if (!level) return res.status(404).json({ message: "Level tidak ditemukan" });
+  if (!level.unlocked)
+    return res
+      .status(403)
+      .json({ message: "Selesaikan level sebelumnya dulu" });
   const problems = await Problem.find({ levelId, published: true }).sort({
     order: 1,
   });
@@ -46,14 +49,18 @@ router.get("/levels/:levelId/problems", studentOnly, async (req, res) => {
 router.get("/problems/:problemId", studentOnly, async (req, res) => {
   const { problemId } = req.params;
   if (!mongoose.isValidObjectId(problemId))
-    return res.status(404).json({ message: "soal tidak ditemukan" });
+    return res.status(404).json({ message: "Soal tidak ditemukan" });
   const problem =
     (await Problem.findOne({ _id: problemId, published: true })) ?? null;
-  if (!problem) return res.status(404).json({ message: "not found" });
+  if (!problem)
+    return res.status(404).json({ message: "Soal tidak ditemukan" });
   const level =
     (await getLevelProgress(req.user.userId, problem.levelId)) ?? null;
-  if (!level) return res.status(404).json({ message: "not found" });
-  if (!level.unlocked) return res.status(403).json({ message: "forbidden" });
+  if (!level) return res.status(404).json({ message: "Level tidak ditemukan" });
+  if (!level.unlocked)
+    return res
+      .status(403)
+      .json({ message: "Selesaikan levell sebelumnya dulu" });
   const solved = await Attempt.exists({
     userId: req.user.userId,
     problemId,
@@ -74,19 +81,22 @@ router.get("/problems/:problemId", studentOnly, async (req, res) => {
 router.post("/attempts", studentOnly, async (req, res) => {
   const { problemId, selectedCards } = req.body ?? {};
   if (!mongoose.isValidObjectId(problemId))
-    return res.status(404).json({ message: "not found" });
+    return res.status(404).json({ message: "Soal tidak ditemukan" });
   const problem = await Problem.findOne({ _id: problemId, published: true });
-  if (!problem) return res.status(404).json({ message: "not found" });
+  if (!problem)
+    return res.status(404).json({ message: "Soal tidak ditemukan" });
   const isValidSelection =
     Array.isArray(selectedCards) &&
     selectedCards.length === problem.slotCount &&
     selectedCards.every((key) => typeof key === "string");
   if (!isValidSelection)
-    return res.status(400).json({ message: "bad request" });
+    return res
+      .status(400)
+      .json({ message: `Pilih tepat ${problem.slotCount} kartu` });
   const levelBefore = await getLevelProgress(req.user.userId, problem.levelId);
-  if (!levelBefore) return res.status(403).json({ message: "forbidden" });
+  if (!levelBefore) return res.status(403).json({ message: "Selesaikan soal sebelumnya dulu" });
   if (!levelBefore.unlocked)
-    return res.status(403).json({ message: "forbidden" });
+    return res.status(403).json({ message: "Selesaikan soal sebelumnya dulu" });
   const isCorrect = problem.isCorrect(selectedCards);
   await Attempt.create({
     userId: req.user.userId,
