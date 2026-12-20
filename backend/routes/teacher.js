@@ -3,6 +3,7 @@ import { requireAuth, requireRole } from "../middleware/auth.js";
 import mongoose from "mongoose";
 import Level from "../models/Level.js";
 import Problem from "../models/Problem.js";
+import Attempt from "../models/Attempt.js";
 
 const router = Router();
 const teacherOnly = [requireAuth, requireRole("teacher")];
@@ -52,6 +53,10 @@ function pickProblemField(body) {
     cards,
     answers,
   };
+}
+async function findProblemById(problemId) {
+  if (!mongoose.isValidObjectId(problemId)) return null;
+  return Problem.findById(problemId);
 }
 router.get("/levels/:levelId/problems", teacherOnly, async (req, res) => {
   const { levelId } = req.params;
@@ -125,6 +130,42 @@ router.put("/levels/:levelId", teacherOnly, async (req, res) => {
   } catch (error) {
     return respondToSaveError(error, res);
   }
+});
+router.put("/problems/:problemId", teacherOnly, async (req, res) => {
+  try {
+    const { problemId } = req.params;
+    const problem = await findProblemById(problemId);
+    if (!problem) return res.status(404).json({ message: "not found" });
+    problem.set(pickProblemField(req.body));
+    await problem.save();
+    return res.json(toProblemDetail(problem));
+  } catch (error) {
+    return respondToSaveError(error, res);
+  }
+});
+router.patch("/problems/:problemId/publish", teacherOnly, async (req, res) => {
+  const { problemId } = req.params;
+  const problem = await findProblemById(problemId);
+  if (!problem) return res.status(404).json({ message: "not found" });
+  const { published } = req.body ?? {};
+  if (typeof published !== "boolean")
+    return res.status(400).json({ message: "bad request" });
+  try {
+    problem.published = published;
+    await problem.save();
+    return res.json(toProblemSummary(problem));
+  } catch (error) {
+    return respondToSaveError(error, res);
+  }
+});
+router.delete("/problems/:problemId", teacherOnly, async (req, res) => {
+  const { problemId } = req.params;
+  const problem = await findProblemById(problemId);
+  if (!problem) return res.status(404).json({ message: "not found" });
+  const hasAttempt = await Attempt.exists({ problemId });
+  if (hasAttempt) return res.status(409).json({ message: "conflict" });
+  await problem.deleteOne();
+  return res.status(204).end();
 });
 
 export default router;
