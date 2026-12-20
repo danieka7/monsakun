@@ -20,7 +20,7 @@ import rankingRoutes from "./routes/ranking.js";
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
 const REQUIRE_ENV = ["MONGODB_URI", "JWT_SECRET"];
 const missing = REQUIRE_ENV.filter((name) => !process.env[name]);
-if (missing.lenght > 0) {
+if (missing.length > 0) {
   console.error("Memerlukan data dari environment");
   process.exit(1);
 }
