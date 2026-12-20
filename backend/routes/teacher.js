@@ -4,9 +4,12 @@ import mongoose from "mongoose";
 import Level from "../models/Level.js";
 import Problem from "../models/Problem.js";
 import Attempt from "../models/Attempt.js";
+import User from "../models/User.js";
+import { getLevelsWithProgress } from "../utils/progress.js";
 
 const router = Router();
 const teacherOnly = [requireAuth, requireRole("teacher")];
+const MAX_ATTEMPTS_PER_REQUEST = 200;
 function toLevelResponse(level) {
   return {
     id: level._id,
@@ -58,6 +61,38 @@ async function findProblemById(problemId) {
   if (!mongoose.isValidObjectId(problemId)) return null;
   return Problem.findById(problemId);
 }
+function toStudentSummary(student) {
+  return {
+    id: student._id,
+    name: student.name,
+    username: student.username,
+    grade: student.grade,
+    className: student.className,
+    createdAt: student.createdAt,
+  };
+}
+function summarizeAttempt(studentId, attempts, publishedIds) {
+  const studentAttempts = attempts.filter(
+    (a) => String(a.userId) === String(studentId),
+  );
+  const solvedIds = new Set(
+    studentAttempts.filter((a) => a.isCorrect).map((a) => String(a.problemId)),
+  );
+  const solvedCount = [...solvedIds].filter((id) =>
+    publishedIds.has(id),
+  ).length;
+  return {
+    solvedCount,
+    attemptCount: studentAttempts.length,
+    lastAttemptAt: studentAttempts[0]?.createdAt ?? null,
+  };
+}
+async function findStudentById(userId) {
+  if (!mongoose.isValidObjectId(userId)) return null;
+  return User.findOne({ _id: userId, role: "student" }).select(
+    "name username grade className createdAt",
+  );
+}
 router.get("/levels/:levelId/problems", teacherOnly, async (req, res) => {
   const { levelId } = req.params;
   if (!mongoose.isValidObjectId(levelId))
@@ -89,6 +124,58 @@ router.get("/problems/:problemId", teacherOnly, async (req, res) => {
   const problem = await Problem.findById(problemId);
   if (!problem) return res.status(404).json({ message: "not found" });
   res.json(toProblemDetail(problem));
+});
+router.get("/students", teacherOnly, async (req, res) => {
+  const { className } = req.query;
+  if (className !== undefined && typeof className !== "string")
+    return res.status(400).json({ message: "bad request" });
+  const filter = { role: "student" };
+  if (className) filter.className = className;
+  const students = await User.find(filter)
+    .select("name username grade className createdAt")
+    .sort({ name: 1 });
+  const studentIds = students.map((s) => s._id);
+  const publishedProblems = await Problem.find({ published: true }).select(
+    "_id",
+  );
+  const publishedIds = new Set(publishedProblems.map((p) => String(p._id)));
+  const attempts = await Attempt.find({ userId: { $in: studentIds } })
+    .select("userId problemId isCorrect createdAt")
+    .sort({ createdAt: -1 });
+  res.json(
+    students.map((student) => ({
+      ...toStudentSummary(student),
+      totalProblems: publishedIds.size,
+      ...summarizeAttempt(student._id, attempts, publishedIds),
+    })),
+  );
+});
+router.get("/students/:userId", teacherOnly, async (req, res) => {
+  const { userId } = req.params;
+  const student = await findStudentById(userId);
+  if (!student) return res.status(404).json({ message: "not found" });
+  const levels = await getLevelsWithProgress(student._id);
+  res.json({ student: toStudentSummary(student), levels });
+});
+router.get("/students/:userId/attempts", teacherOnly, async (req, res) => {
+  const { userId } = req.params;
+  const student = await findStudentById(userId);
+  if (!student) return res.status(404).json({ message: "not found" });
+  const attempts = await Attempt.find({ userId: student._id })
+    .sort({ createdAt: -1 })
+    .limit(MAX_ATTEMPTS_PER_REQUEST)
+    .populate("problemId", "order expression");
+  const attemptList = attempts.map((attempt) => ({
+    id: attempt._id,
+    levelId: attempt.levelId,
+    problemId: attempt.problemId?._id ?? null,
+    order: attempt.problemId?.order ?? null,
+    expression: attempt.problemId?.expression ?? null,
+    selectedCards: attempt.selectedCards,
+    isCorrect: attempt.isCorrect,
+    createdAt: attempt.createdAt,
+  }));
+  res.json(attemptList);
 });
 router.post("/levels/:levelId/problems", teacherOnly, async (req, res) => {
   const { levelId } = req.params;
