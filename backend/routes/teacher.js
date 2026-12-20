@@ -20,10 +20,14 @@ function toLevelResponse(level) {
   };
 }
 function respondToSaveError(error, res) {
-  if (error.name === "ValidationError")
-    return res.status(400).json({ message: error.message });
-  else if (error.code === 11000)
-    return res.status(409).json({ message: "conflict" });
+  if (error.name === "ValidationError") {
+    const errors = Object.values(error.errors).map((e) => ({
+      field: e.path,
+      message: e.message,
+    }));
+    return res.status(400).json({ errors, message: "Data tidak valid" });
+  } else if (error.code === 11000)
+    return res.status(409).json({ message: "Nomor sudah terpakai" });
   throw error;
 }
 function toProblemSummary(problem) {
@@ -96,9 +100,9 @@ async function findStudentById(userId) {
 router.get("/levels/:levelId/problems", teacherOnly, async (req, res) => {
   const { levelId } = req.params;
   if (!mongoose.isValidObjectId(levelId))
-    return res.status(404).json({ message: "not found" });
+    return res.status(404).json({ message: "Level tidak ditemukan" });
   const level = await Level.findById(levelId);
-  if (!level) return res.status(404).json({ message: "not found" });
+  if (!level) return res.status(404).json({ message: "Level tidak ditemukan" });
   const problems = await Problem.find({ levelId }).sort({ order: 1 });
   res.json(problems.map(toProblemSummary));
 });
@@ -120,15 +124,18 @@ router.get("/levels", teacherOnly, async (req, res) => {
 router.get("/problems/:problemId", teacherOnly, async (req, res) => {
   const { problemId } = req.params;
   if (!mongoose.isValidObjectId(problemId))
-    return res.status(404).json({ message: "not found" });
+    return res.status(404).json({ message: "Soal tidak ditemukan" });
   const problem = await Problem.findById(problemId);
-  if (!problem) return res.status(404).json({ message: "not found" });
+  if (!problem)
+    return res.status(404).json({ message: "Soal tidak ditemukan" });
   res.json(toProblemDetail(problem));
 });
 router.get("/students", teacherOnly, async (req, res) => {
   const { className } = req.query;
   if (className !== undefined && typeof className !== "string")
-    return res.status(400).json({ message: "bad request" });
+    return res
+      .status(400)
+      .json({ message: "Parameter className harus berupa satu teks" });
   const filter = { role: "student" };
   if (className) filter.className = className;
   const students = await User.find(filter)
@@ -153,14 +160,16 @@ router.get("/students", teacherOnly, async (req, res) => {
 router.get("/students/:userId", teacherOnly, async (req, res) => {
   const { userId } = req.params;
   const student = await findStudentById(userId);
-  if (!student) return res.status(404).json({ message: "not found" });
+  if (!student)
+    return res.status(404).json({ message: "Siswa tidak ditemukan" });
   const levels = await getLevelsWithProgress(student._id);
   res.json({ student: toStudentSummary(student), levels });
 });
 router.get("/students/:userId/attempts", teacherOnly, async (req, res) => {
   const { userId } = req.params;
   const student = await findStudentById(userId);
-  if (!student) return res.status(404).json({ message: "not found" });
+  if (!student)
+    return res.status(404).json({ message: "Siswa tidak ditemukan" });
   const attempts = await Attempt.find({ userId: student._id })
     .sort({ createdAt: -1 })
     .limit(MAX_ATTEMPTS_PER_REQUEST)
@@ -205,9 +214,9 @@ router.get("/summary", teacherOnly, async (req, res) => {
 router.post("/levels/:levelId/problems", teacherOnly, async (req, res) => {
   const { levelId } = req.params;
   if (!mongoose.isValidObjectId(levelId))
-    return res.status(404).json({ message: "not found" });
+    return res.status(404).json({ message: "Level tidak ditemukan" });
   const level = await Level.findById(levelId);
-  if (!level) return res.status(404).json({ message: "not found" });
+  if (!level) return res.status(404).json({ message: "Level tidak ditemukan" });
   try {
     const problem = await Problem.create({
       ...pickProblemField(req.body),
@@ -231,9 +240,9 @@ router.post("/levels", teacherOnly, async (req, res) => {
 router.put("/levels/:levelId", teacherOnly, async (req, res) => {
   const { levelId } = req.params;
   if (!mongoose.isValidObjectId(levelId))
-    return res.status(404).json({ message: "not found" });
+    return res.status(404).json({ message: "Level tidak ditemukan" });
   const level = await Level.findById(levelId);
-  if (!level) return res.status(404).json({ message: "not found" });
+  if (!level) return res.status(404).json({ message: "Level tidak ditemukan" });
   const { number, title, description, grade } = req.body ?? {};
   try {
     level.set({ number, title, description, grade });
@@ -247,7 +256,8 @@ router.put("/problems/:problemId", teacherOnly, async (req, res) => {
   try {
     const { problemId } = req.params;
     const problem = await findProblemById(problemId);
-    if (!problem) return res.status(404).json({ message: "not found" });
+    if (!problem)
+      return res.status(404).json({ message: "Soal tidak ditemukan" });
     problem.set(pickProblemField(req.body));
     await problem.save();
     return res.json(toProblemDetail(problem));
@@ -258,10 +268,11 @@ router.put("/problems/:problemId", teacherOnly, async (req, res) => {
 router.patch("/problems/:problemId/publish", teacherOnly, async (req, res) => {
   const { problemId } = req.params;
   const problem = await findProblemById(problemId);
-  if (!problem) return res.status(404).json({ message: "not found" });
+  if (!problem)
+    return res.status(404).json({ message: "Soal tidak ditemukan" });
   const { published } = req.body ?? {};
   if (typeof published !== "boolean")
-    return res.status(400).json({ message: "bad request" });
+    return res.status(400).json({ message: "Data tidak valid" });
   try {
     problem.published = published;
     await problem.save();
@@ -273,9 +284,14 @@ router.patch("/problems/:problemId/publish", teacherOnly, async (req, res) => {
 router.delete("/problems/:problemId", teacherOnly, async (req, res) => {
   const { problemId } = req.params;
   const problem = await findProblemById(problemId);
-  if (!problem) return res.status(404).json({ message: "not found" });
+  if (!problem)
+    return res.status(404).json({ message: "Soal tidak ditemukan" });
   const hasAttempt = await Attempt.exists({ problemId });
-  if (hasAttempt) return res.status(409).json({ message: "conflict" });
+  if (hasAttempt)
+    return res.status(409).json({
+      message:
+        "Soal sudah dikerjakan siswa, tarik soal (published: false) daripada menghapusnya",
+    });
   await problem.deleteOne();
   return res.status(204).end();
 });
