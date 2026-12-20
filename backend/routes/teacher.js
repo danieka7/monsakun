@@ -177,6 +177,31 @@ router.get("/students/:userId/attempts", teacherOnly, async (req, res) => {
   }));
   res.json(attemptList);
 });
+router.get("/summary", teacherOnly, async (req, res) => {
+  const [
+    studentCount,
+    levelCount,
+    problemCount,
+    publishedProblemCount,
+    attemptCount,
+    correctAttemptCount,
+  ] = await Promise.all([
+    User.countDocuments({ role: "student" }),
+    Level.countDocuments(),
+    Problem.countDocuments(),
+    Problem.countDocuments({ published: true }),
+    Attempt.countDocuments(),
+    Attempt.countDocuments({ isCorrect: true }),
+  ]);
+  res.json({
+    studentCount,
+    levelCount,
+    problemCount,
+    publishedProblemCount,
+    attemptCount,
+    correctAttemptCount,
+  });
+});
 router.post("/levels/:levelId/problems", teacherOnly, async (req, res) => {
   const { levelId } = req.params;
   if (!mongoose.isValidObjectId(levelId))
