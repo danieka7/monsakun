@@ -3,11 +3,11 @@ import { useState } from "react";
 
 // link = pindah halaman tanpa reload
 // useNagivate = pindah halaman lewat kode
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 // useAuth() memeberi fungsi login()
 // dari frontend/src/AuthContext.jsx
-// import { useAuth } from "../AuthContext";
+import { useAuth } from "../AuthContext";
 
 // kerangka halaman dan komponen input dari
 // frontend/src/component/AuthLayout.jsx
@@ -21,6 +21,12 @@ import iconAlert from "../assets/icon-alert.svg";
 
 
 export default function Login(){
+    // fungsi login dari frontend/src/AuthContext.jsx
+    const { login } = useAuth();
+    // untuk pindah halaman setelah login berhasil
+    const navigate = useNavigate();
+
+
     // isi input username
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
@@ -38,15 +44,15 @@ export default function Login(){
         setBusy(true);
         
         // [BACKEND] kirim ke POST /api/auth/login (backend/routes/auth.js)
-        // try {
-        //   const user = await login(username, password);
-        //   navigate(user.role === "teacher" ? "/teacher" : "/");
-        // } catch (err) {
-        //   setError(err.message); // contoh "Username atau password salah"
-        // }
-        
-        // selesai memproses
-        setBusy(false);
+        try {
+          await login(username, password);
+          navigate("/home");
+        } catch (err) {
+          setError(err.message); // contoh "Username atau password salah"
+        } finally {
+          // selesai memproses
+          setBusy(false);
+        }   
     }
 
     return (

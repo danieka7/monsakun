@@ -1,0 +1,88 @@
+.student-page {
+    min-height: 100vh;
+    display: grid;
+    /* lebar sidebar */
+    grid-template-columns: 270px 1fr;
+    padding: 20px 20px 20px 0;
+    background: var(--mint) url("../assets/texturebackground-pattern.svg");
+}
+
+
+/* sidebar */
+.student-sidebar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 36px;
+}
+
+
+/* logo sidebar */
+.student-logo {
+    width: 150px;
+}
+
+/* daftar menu sidebar */
+.student-nav {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 48px;
+}
+
+/* satu item menu */
+.student-nav a {
+    margin-right: 24px;
+    padding: 20px 0;
+    border-radius: 0 999px 999px 0;
+    font-size: 22px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text);
+}
+
+/* menu halaman yang sedang dibuka */
+.student-nav a.active {
+    background: #fff;
+    color: var(--red);
+}
+
+/* pendanda fokus saat pindah menu dengan tombol tab */
+.student-nav a:focus-visible{
+    outline: 3px solid var(--red);
+    outline-offset: -3px;
+}
+
+/* panel putih dengan isi halaman */
+.student-main {
+    /* supaya isi grid bisa mengecil, tidak melebar ke luar layar */
+    padding: 40px 56px;
+    min-width: 0;
+    background: #fff;
+    /* pojok frame tumpul */
+    border-radius: 60px;
+}
+
+/* baris bintang + nama di kanan atas */
+.student-topbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 35px;
+    font-size: 18px;
+}
+
+/* warna ikon bintang */
+.star {
+    color: var(--yellow);
+}
+
+/* teks khusus pembaca layar, tidak terlihat di layar */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

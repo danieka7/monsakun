@@ -4,12 +4,13 @@
 // useState untuk menyimpan isi form, pesan error, dan status loading
 import { useState } from "react";
 // Link = pindah halaman tanpa reload
-import { Link } from "react-router-dom";
-// [BACKEND] nanti tambahkan dua import ini:
-// import { useNavigate } from "react-router-dom"; // pindah halaman setelah daftar berhasil
-// import { useAuth } from "../AuthContext";       // fungsi register(), dari frontend/src/AuthContext.jsx
+// useNagivate = pindah halaman lewat kode
+import { Link, useNavigate } from "react-router-dom"; 
+import { useAuth } from "../AuthContext";       // fungsi register(), dari frontend/src/AuthContext.jsx
+
 // kerangka halaman dan komponen input, dari frontend/src/components/AuthLayout.jsx
 import AuthLayout, { Field, PasswordField } from "../components/AuthLayout";
+
 // ikon kartu identitas untuk field nama, dari frontend/src/assets/icon-idcard.svg
 import idIcon from "../assets/icon-idcard.svg";
 // ikon orang untuk field username, dari frontend/src/assets/icon-user.svg
@@ -21,9 +22,10 @@ import alertIcon from "../assets/icon-alert.svg";
 
 // halaman Daftar: form nama, username, kelas, password
 export default function Register() {
-  // [BACKEND] nanti tambahkan:
-  // const { register } = useAuth();
-  // const navigate = useNavigate();
+  // fungsi register dari frontend/src/AuthContext.jsx
+  const { register } = useAuth();
+  // untuk pindah halaman, setelah register berhasil
+  const navigate = useNavigate();
 
   // semua isi form dalam satu objek
   // nama key sengaja disamakan dengan yang dibaca POST /api/auth/register di backend/routes/auth.js
@@ -32,6 +34,7 @@ export default function Register() {
     username: "",
     className: "",
     password: "",
+    grade: 4,
   });
   // pesan error di bawah field; string kosong = tidak tampil
   // untuk cek tampilan error, isi sementara: useState("Username sudah dipakai")
@@ -52,16 +55,16 @@ export default function Register() {
     // tandai sedang memproses
     setBusy(true);
 
-    // [BACKEND] kirim ke POST /api/auth/register (backend/routes/auth.js)
-    // try {
-    //   await register(form);
-    //   navigate("/");
-    // } catch (err) {
-    //   setError(err.message); // contoh "Username sudah dipakai"
-    // }
-
-    // selesai memproses
-    setBusy(false);
+    // kirim ke POST /api/auth/register (backend/routes/auth.js)
+    try {
+      await register(form);
+      navigate("/home");
+    } catch (err) {
+      setError(err.message); // contoh "Username sudah dipakai"
+    } finally {
+      // selesai memproses
+      setBusy(false);
+    }
   }
 
   return (

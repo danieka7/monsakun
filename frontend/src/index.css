@@ -10,6 +10,8 @@
   --field-bg: #f0f0f0; /* isi kotak input */
   --field-border: #c9c9c9; /* garis tepi kotak input */
   --text: #111; /* warna teks utama */
+  --dark-green: #006059;
+  
   --heading-font: "Fredoka", sans-serif; /* font judul dan tombol */
   --body-font: "League Spartan", sans-serif; /* font teks biasa dan input */
 }
