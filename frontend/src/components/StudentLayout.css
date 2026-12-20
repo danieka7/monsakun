@@ -74,7 +74,7 @@
 
 /* warna ikon bintang */
 .star {
-    color: var(--yellow);
+    color: var(--star);
 }
 
 /* teks khusus pembaca layar, tidak terlihat di layar */

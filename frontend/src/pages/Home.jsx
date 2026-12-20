@@ -1,14 +1,94 @@
-import { Navigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, Navigate } from "react-router-dom";
+
+import "./Home.css";
+
+// pemanggil backend, dari frontend/src/api.js
+import { api } from "../api";
 
 // data user yang sedang login, dari frontend/src/AuthContext.jsx
 import { useAuth } from "../AuthContext";
 
 import StudentLayout from "../components/StudentLayout";
 
-// import iconLock from "../assets/icon-lock.svg";
+import iconLock from "../assets/icon-lock.svg";
+
+const cardColors = ["mint", "orange", "yellow"];
+const cardSymbols = ["+", "−", "±"];
+
+// labael tombol kartu
+function buttonLabel(level) {
+    if (!level.unlocked) {
+        return "Terkunci";
+    }
+    if (level.solvedCount === level.total){
+        return "Ulangi";
+    } 
+    if (level.solvedCount > 0){
+        return "Lanjutkan";
+    } 
+    return "Mulai";
+}
+
+// satu kartu satu level
+function LevelCard({ level, color, symbol }) {
+    const label = buttonLabel(level);
+
+    // level tanpa soal dianggap 0%, supaya tidak membagi nol
+    const percent = level.total ? (level.solvedCount / level.total) * 100 : 0;
+
+    return (
+        <article className={`level-card ${level.unlocked ? color : "locked"}`}>
+            <div className="level-info">
+                <h3>{level.title}</h3>
+                <p>Level {level.number}</p>
+                
+                {/* level terkunci tidak bisa dibuka, jadi tombolnya bukan link */}
+                {level.unlocked ? (
+                    <Link to ={`/levels/${level.id}`} className="level-button">{label}</Link>
+                    ) : (
+                    <span className="level-button">{label}</span>
+                )}
+            </div>
+            
+            {level.unlocked ? (
+                <>
+                    <span className="level-symbol" aria-hidden="true">{symbol}</span>
+                    <div className="level-progress">
+                        <div
+                            className="progress-track"
+                            role="progressbar"
+                            aria-label={`Progres ${level.title}`}
+                            aria-valuemin={0}
+                            aria-valuemax={level.total}
+                            aria-valuenow={level.solvedCount}
+                        >
+                            <div className="progress-fill" style={{width: `${percent}%` }}/>
+                        </div>
+                        <span>{level.solvedCount}/{level.total}</span>
+                    </div>
+                </>
+            ) : (
+                <img src={iconLock} alt="" className="level-lock" />
+            )}
+        </article>
+    )
+} 
 
 export default function Home(){
     const { user, loading } = useAuth();
+    const [levels, setLevels] = useState([]);
+    const [error, setError] = useState("");
+
+    // ambil level setelah user diketeahui
+    useEffect(() => {
+        if(!user) {
+            return;
+        }
+        api("/levels")
+            .then(setLevels)
+            .catch((err) => setError(err.message));
+    }, [user]);
 
     // token masih dicek ke GET /api/auth/me
     if (loading) {
@@ -18,9 +98,24 @@ export default function Home(){
     if (!user) {
         return <Navigate to="/login"/>;
     }
+
+    const stars = levels.reduce((sum, level) => sum + level.solvedCount, 0) * 10;
     return (
-        <StudentLayout user={user} stars={0}>
-            <h1 className="home-greeting">Halo, {user.name}</h1>
-        </StudentLayout>
+      <StudentLayout user={user} stars={stars}>
+        <h1 className="home-greeting">Halo, {user.name}</h1>
+
+        {error && <p role="alert">{error}</p>}
+        {levels.length === 0 && !error && <p>Belum ada level.</p>}
+        <div className="level-list">
+          {levels.map((level, i) => (
+            <LevelCard
+              key={level.id}
+              level={level}
+              color={cardColors[i % cardColors.length]}
+              symbol={cardSymbols[i % cardSymbols.length]}
+            />
+          ))}
+        </div>
+      </StudentLayout>
     );
 }

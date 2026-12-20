@@ -10,8 +10,14 @@
   --field-bg: #f0f0f0; /* isi kotak input */
   --field-border: #c9c9c9; /* garis tepi kotak input */
   --text: #111; /* warna teks utama */
-  --dark-green: #006059;
   
+  --orange: #f5c46a; /* kartu level dan avatar di beranda */
+  --locked: #e4e7ec; /* kartu level terkunci */
+  --locked-button: #d0d4db; /* tombol "Terkunci" */
+  --dark-green: #006059;
+  --star: #f5b833; /* ikon bintang */
+  --panel-grey: #f3f4f6; /* latar panel peringkat */
+
   --heading-font: "Fredoka", sans-serif; /* font judul dan tombol */
   --body-font: "League Spartan", sans-serif; /* font teks biasa dan input */
 }

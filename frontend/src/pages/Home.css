@@ -1,0 +1,253 @@
+/* css beranda / home siswa */
+
+/* sapaan halo { user } */
+.home-greeting {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 8px;
+    font-family: var(--heading-font);
+    font-size: 48px;
+    color: var(--red);
+}
+
+/* lingkaran berisi huruf depan nama */
+.avatar {
+    /* tidak gepeng di baris yang sempit */
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* avatar besar di sapaan */
+.avata.big {
+    width: 76px;
+    height: 76px;
+    font-size: 32px;
+}
+
+/* warna latar avatar dan kartu level */
+.orange {
+    background: var(--orange);
+}
+
+.mint {
+    background: var(--mint);
+}
+
+.yellow {
+    background: var(--yellow);
+}
+
+.white {
+    background: #fff;
+}
+
+/* dua kolom: level di kiri, peringkat di kanan */
+.home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 430px;
+    gap: 56px;
+    margin-top: 36px;
+}
+
+/* judul section "pilih level" dan "peringkat"*/
+.home-title {
+    margin-bottom: 20px;
+    font-family: var(--heading-font);
+    font-size: 30px;
+}
+
+.home-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+/* panah merah ke ranking */
+.home-more {
+    /* area klik lebih besar dari karakter panahnya */
+    padding: 0 8px;
+    font-size: 36px;
+    line-height: 1;
+    text-decoration: none;
+    color: var(--red);
+}
+
+/* kartu elvel disusun vertikal */
+.level-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* satu kartu level */
+.level-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: space-between;
+    min-height: 210px;
+    padding: 36px;
+    border-radius: 28px;
+}
+
+/* kartu level yang belum terbuka */
+.level-card.locked {
+    background: var(--locked);
+}
+
+/* judul level */
+.level-info h3 {
+    font-family: var(--heading-font);
+    font-size: 30px;
+}
+
+/* teks level */
+.level-info p {
+    margin-top: 6px;
+    font-size: 18px;
+}
+
+/* tombol putih mulai / lanjut / ulangi / terkunci */
+.level-button {
+    display: inline-block;
+    margin-top: 32px;
+    padding: 16px 34px;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 18px;
+    text-decoration: none;
+    color: var(--text);
+}
+
+/* penanda fokus saat pindah dengan tombol tab */
+.level-button:focus-visible,
+.home-more:focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: 3px;
+}
+
+/* tombol terkunci berwarna abu-abu */
+.locked .level-button {
+    background: var(--locked-button);
+}
+
+/* simbol besar sebagai hiasan di kanan atas kartu */
+
+
+/* progress bar + angka x/10 di kanan bawah kartu */
+.level-progress {
+    position: absolute;
+    right: 32px;
+    bottom: 30px;
+    width: min(420px, 45%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 20px;
+}
+
+/* jalur putih progress bar */
+.progress-track {
+    flex: 1;
+    height: 16px;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 999px;
+}
+
+/* bagian terisi, lebarnya diatur dari Home.jsx */
+.progress-fill {
+    height: 100%;
+    background: var(--red);
+    border-radius: 999px;
+}
+
+/* gembok besar di kartu terkunci */
+.level-lock {
+    align-self: center;
+    width: 130px;
+    margin-right: 40px;
+}
+
+/* panel abu abu daftar peringkat */
+.rank-list {
+    padding: 16px 8px;
+    list-style: none;
+    background: var(--panel-grey);
+    border-radius: 28px;
+}
+
+/* satu baris peringkat */
+.rank-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 14px 20px;
+    border-radius: 16px;
+    font-size: 18px;
+}
+
+/* baris milik siswa yang login */
+.rank-row.me {
+    background: var(--yellow);
+    font-weight: 600;
+}
+
+/* nomor peringkat */
+.rank-num {
+    width: 20px;
+    text-align: center;
+}
+
+/* nama mengisi sisa ruang, bintang terdorong ke kanan */
+.rank-name {
+    flex: 1;
+}
+
+.rank-stars {
+    font-size: 15px;
+}
+
+/* layar laptop kecil dan tablet: peringkat pindah ke bawah daftar level */
+@media (max-width: 1200px) {
+    .home-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+}
+
+/* layar HP: isi kartu disusun vertikal, hiasan disembunyikan */
+@media (max-width: 600px) {
+    .home-greeting {
+        font-size: 34px;
+    }
+    .avatar.big {
+        width: 56px;
+        height: 56px;
+        font-size: 24px;
+    }
+    .level-card {
+        flex-direction: column;
+        min-height: auto;
+        padding: 24px;
+    }
+    .level-symbol {
+        display: none;
+    }
+    .level-progress {
+        position: static;
+        width: 100%;
+        margin-top: 20px;
+    }
+    .level-lock {
+        display: none;    
+    }
+}
