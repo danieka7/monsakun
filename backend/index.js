@@ -13,6 +13,7 @@ import "./models/Attempt.js";
 // import auth routes
 import authRoutes from "./routes/auth.js";
 import studentRoutes from "./routes/student.js";
+import teacherRoutes from "./routes/teacher.js";
 
 // Pakai DNS publik karena alamat mongodb+srv:// Atlas sering gagal di-resolve oleh DNS bawaan jaringan lokal.
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
@@ -24,6 +25,7 @@ app.use(express.json()); // baca body request berformat JSON ke req.body
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/auth", authRoutes);
 app.use("/api", studentRoutes);
+app.use("/api/teacher", teacherRoutes);
 
 // Sambungkan ke database dulu, baru server menerima request.
 await mongoose.connect(process.env.MONGODB_URI);
