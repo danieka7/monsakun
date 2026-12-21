@@ -25,7 +25,7 @@ if (missing.length > 0) {
   process.exit(1);
 }
 const app = express();
-app.use(cors()); // izinkan frontend React (beda origin/port) memanggil API ini
+app.use(cors({ origin: process.env.CORS_ORIGIN })); // izinkan frontend React (beda origin/port) memanggil API ini
 app.use(express.json()); // baca body request berformat JSON ke req.body
 
 // Endpoint cek: dipakai untuk memastikan server hidup.
