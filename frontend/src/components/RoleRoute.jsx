@@ -4,7 +4,7 @@ import { Navigate, Outlet } from "react-router-dom";
 // data login dan homePath(), dari frontend/src/AuthContext.jsx
 import { homePath, useAuth } from "../AuthContext";
 
-// role = "student" atau "teacher"
+// role = "student" atau "teacher"; tanpa role = semua yang sudah login boleh masuk
 export default function RoleRoute({ role }){
     const { user, loading } = useAuth();
 
@@ -17,7 +17,7 @@ export default function RoleRoute({ role }){
         return <Navigate to="/login" replace />;
     }
     // peran lain dikembalikan ke berandanya sendiri
-    if (user.role !== role) {
+    if (role && user.role !== role) {
         return <Navigate to={homePath(user.role)} replace/>;
     }
     return <Outlet/>;

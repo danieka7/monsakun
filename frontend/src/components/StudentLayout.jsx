@@ -12,7 +12,7 @@ import logo from "../assets/monsakun-logo.svg";
 // menu sidebar tiap peran, isinya [alamat, label]
 const menus = {
     student: [["/home", "Beranda"], ["/ranking", "Peringkat"]],
-    teacher: [["/teacher", "Dashboard"], ["/teacher/levels", "Kelola level"], ["/teacher/students", "Siswa"]],
+    teacher: [["/teacher", "Dashboard"], ["/teacher/levels", "Kelola level"], ["/teacher/students", "Siswa"], ["/ranking", "Peringkat"]],
 }
 
 export default function StudentLayout({ user, hideSidebar, children }) {

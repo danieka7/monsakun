@@ -40,7 +40,6 @@ export default function App() {
           <Route path="/home" element={<Home />} />
           <Route path="/levels/:levelId" element={<Level />} />
           <Route path="/problems/:problemId" element={<Problem />} />
-          <Route path="/ranking" element={<Ranking />} />
         </Route>
 
         {/* rute guru */}
@@ -52,6 +51,11 @@ export default function App() {
           <Route path="/teacher/problems/:problemId/edit" element={<TeacherProblemForm />} />
           <Route path="/teacher/students" element={<TeacherStudents />} />
           <Route path="/teacher/students/:userId" element={<TeacherStudentDetail />} />
+        </Route>
+
+        {/* rute untuk siswa dan guru */}
+        <Route element={<RoleRoute />}>
+          <Route path="/ranking" element={<Ranking />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/login" />} />

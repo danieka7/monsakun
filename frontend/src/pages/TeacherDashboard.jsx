@@ -22,7 +22,7 @@ const colors = ["mint", "orange", "yellow"];
 // jumlah siswa di "Hasil terbaru"
 const RECENT_LIMIT = 5;
 
-// satu kotak angka di baris atas
+// satu kotak angka di baris atas, dipakai juga di TeacherStudentDetail.jsx
 export function StatCard({ color, label, value, note }) {
     return (
         <div className={`stat-card ${color}`}>
