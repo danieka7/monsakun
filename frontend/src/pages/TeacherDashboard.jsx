@@ -11,12 +11,13 @@ import { api } from "../api";
 // data guru yang login, dari frontend/src/AuthContext.jsx
 import { useAuth } from "../AuthContext";
 
+// batas jumlah soal per level, dari frontend/src/constants.js
+import { MAX_PROBLEMS } from "../constants";
+
 // sidebar + panel putih, menunya mengikuti peran (frontend/src/components/StudentLayout.jsx)
 import StudentLayout from "../components/StudentLayout";
 
 const colors = ["mint", "orange", "yellow"];
-// satu level paling banyak 10 soal, karena order soal 1-10 (docs/api.md)
-const MAX_PROBLEMS = 10;
 // jumlah siswa di "Hasil terbaru"
 const RECENT_LIMIT = 5;
 

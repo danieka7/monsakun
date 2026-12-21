@@ -1,0 +1,78 @@
+/* jalur halaman: Kelola level › Level 1 · Penjumlahan */
+.breadcrumb {
+    margin-bottom: 8px;
+    font-size: 16px;
+    color: #555;
+}
+
+.breadcrumb a {
+    color: inherit;
+}
+
+/* panel abu-abu berisi tabel.
+   panel ini yang di-scroll, karena .student-main overflow: hidden (StudentLayout.css) */
+.manage-table-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    margin-top: 28px;
+    padding: 8px 16px;
+    border-radius: 30px;
+    background: var(--panel-grey);
+}
+
+/* tiap baris tampil seperti kartu putih, dengan jarak antar baris */
+.manage-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+}
+
+.manage-table th {
+    padding: 8px 16px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 400;
+    color: #555;
+}
+
+.manage-table td {
+    padding: 14px 16px;
+    background: #fff;
+    vertical-align: middle;
+}
+
+/* pojok bulat di sel pertama dan terakhir tiap baris */
+.manage-table td:first-child {
+    border-radius: 16px 0 0 16px;
+}
+
+.manage-table td:last-child {
+    border-radius: 0 16px 16px 0;
+}
+
+/* nomor dan operasi ditulis besar */
+.table-big {
+    font-family: var(--heading-font);
+    font-size: 22px;
+    white-space: nowrap;
+}
+
+.table-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* tombol di tabel lebih kecil dari .pill biasa (TeacherLevels.css) */
+.table-actions .pill {
+    padding: 8px 16px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+/* tombol hapus; merahnya lebih gelap dari --red supaya teks kecil tetap terbaca */
+.pill.danger {
+    background: #fff;
+    border-color: var(--red);
+    color: #b3261e;
+}

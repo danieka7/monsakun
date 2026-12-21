@@ -11,11 +11,12 @@ import { api } from "../api";
 // data guru yang login, dari frontend/src/AuthContext.jsx
 import { useAuth } from "../AuthContext";
 
+// batas jumlah soal per level, dari frontend/src/constants.js
+import { MAX_PROBLEMS } from "../constants";
+
 // sidebar + panel putih, dari frontend/src/components/StudentLayout.jsx
 import StudentLayout from "../components/StudentLayout";
 
-// satu level paling banyak 10 soal, karena order soal 1-10 (docs/api.md)
-const MAX_PROBLEMS = 10;
 
 // satu kartu level: judul, keterangan, jumlah soal, tombol aksi
 function LevelCard({ level, onEdit }) {
