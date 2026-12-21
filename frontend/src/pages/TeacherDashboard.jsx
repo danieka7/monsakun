@@ -14,6 +14,7 @@ import { useAuth } from "../AuthContext";
 // batas jumlah soal per level, dari frontend/src/constants.js
 import { MAX_PROBLEMS } from "../constants";
 
+
 // sidebar + panel putih, menunya mengikuti peran (frontend/src/components/StudentLayout.jsx)
 import StudentLayout from "../components/StudentLayout";
 
@@ -22,7 +23,7 @@ const colors = ["mint", "orange", "yellow"];
 const RECENT_LIMIT = 5;
 
 // satu kotak angka di baris atas
-function StatCard({ color, label, value, note }) {
+export function StatCard({ color, label, value, note }) {
     return (
         <div className={`stat-card ${color}`}>
             <h2>{label}</h2>

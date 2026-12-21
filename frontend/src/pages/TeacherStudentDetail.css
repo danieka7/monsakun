@@ -1,0 +1,20 @@
+/* nama siswa merah; ukuran dan font dari .detail-heading h1 (Level.css) */
+.student-name {
+    color: var(--red);
+}
+
+/* kotak nomor level yang masih terkunci */
+.dash-level-num.locked {
+    background: var(--locked);
+}
+
+/* tulisan Benar / Salah di riwayat */
+.attempt-result {
+    font-family: var(--heading-font);
+    font-size: 22px;
+}
+
+/* merah lebih gelap dari --red supaya tetap terbaca */
+.attempt-result.wrong {
+    color: #b3261e;
+}
