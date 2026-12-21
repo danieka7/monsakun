@@ -6,7 +6,8 @@ import Register from "./pages/Register";
 
 import Home from "./pages/Home";
 
-// import AuthLayout from "./components/AuthLayout";
+import Level from "./pages/Level";
+
 
 // daftar rute halaman
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/home" element={<Home />} />
+        <Route path="/levels/:levelId" element={<Level />} />
         <Route path="*" element={<Navigate to="/login" />} />
         {/* <Route path="/*" element={<Register />}/> */}
       </Routes>

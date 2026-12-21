@@ -71,6 +71,20 @@
     border-bottom-left-radius: 60px;
 }
 
+/* halaman tanpa sidebar: panel putih memenuhi lebar layar */
+.student-page.no-sidebar {
+    grid-template-columns: 1fr;
+}
+
+/* halaman tanpa sidebar: panel putih selebar layar, mulai agak ke bawah
+   supaya motif latar tetap terlihat di atas */
+.no-sidebar .student-main {
+    margin-top: 30px;
+    border-radius: 60px 60px 0 0;
+}
+
+
+
 /* baris bintang + nama di kanan atas */
 .student-topbar {
     display: flex;

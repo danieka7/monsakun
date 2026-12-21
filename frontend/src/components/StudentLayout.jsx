@@ -9,21 +9,22 @@ import "./StudentLayout.css";
 
 import logo from "../assets/monsakun-logo.svg";
 
-export default function StudentLayout({ user, stars, children }) {
+export default function StudentLayout({ user, hideSidebar, children }) {
     const { logout } = useAuth();
 
     return(
-        <div className="student-page">
+        <div className={`student-page ${hideSidebar ? "no-sidebar" : ""}`}>
+            {!hideSidebar && (
             <aside className="student-sidebar">
                 <img src={logo} alt="" className="student-logo"/>
                 
                 <nav className="student-nav">
-                    <NavLink to="/home" end>Beranda</NavLink>
-                    <NavLink to="/ranking" end>Peringkat</NavLink>
+                    <NavLink to="/home">Beranda</NavLink>
+                    <NavLink to="/ranking">Peringkat</NavLink>
                     <Link to="/login" onClick={logout}>Keluar</Link>
                 </nav>
             </aside>
-
+            )}
             <main className="student-main">
                 {children}
             </main>

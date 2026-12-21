@@ -1,0 +1,148 @@
+.detail-header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.back-button {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--panel-grey);
+    font-size: 36px;
+    text-decoration: none;
+    color: var(--text);
+}
+
+/* judul mengisi sisa ruang, progress terdorong ke kanan */
+.detail-heading {
+    flex: 1;
+}
+
+.detail-heading h1 {
+    font-family: var(--heading-font);
+    font-size: 30px;
+}
+
+.detail-heading p {
+    margin-top: 4px;
+    font-size: 18px;
+    color: #555;
+}
+
+/* progress bar + angka x/10 */
+.detail-progress {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: min(420px, 35%);
+    font-size: 20px;
+}
+
+/* jalur abu abu progress bar */
+.detail-track {
+    flex: 1;
+    height: 16px;
+    overflow: hidden;
+    background: var(--field-bg);
+    border-radius: 999px;
+}
+
+/* bagian terisi, lebarnya diatur dari Level.jsx */
+.detail-fill {
+    height: 100%;
+    background: var(--red);
+    border-radius: 999px;
+}
+
+/* judul daftar soal */
+.detail-title {
+    margin: 36px 0 20px;
+    font-family: var(--heading-font);
+    font-size: 30px;
+}
+
+/* grid kartu soal, jumlah kolom menyesuaikan lebar layar.
+   grid ini yang di-scroll, karena .student-main overflow: hidden (StudentLayout.css) */
+.problem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 24px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    /* baris kartu tidak ikut meregang mengisi tinggi grid */
+    align-content: start;
+    /* ruang untuk garis fokus supaya tidak terpotong */
+    padding: 4px;
+    scrollbar-width: none;
+    border-radius: 28px;
+}
+
+/* satu kartu soal. semua kartu diberi border transparan 
+supaya kartu aktif tidak lebih besar dari yang lain */
+.problem-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 22px;
+    border: 3px solid transparent;
+    border-radius: 28px;
+    text-decoration: none;
+    color: var(--text);
+}
+
+.problem-card.done {
+    background: var(--mint);
+}
+
+.problem-card.current {
+    background: var(--orange);
+    border-color: var(--red);
+}
+
+/* abu abu tapi teksnya tetap cukup gelap untuk dibaca */
+.problem-card.locked {
+    background: var(--panel-grey);
+    color: #555;
+}
+
+.problem-number,
+.problem-status {
+    font-size: 18px;
+}
+
+.problem-expression {
+    font-family: var(--heading-font);
+    font-size: 40px;
+    font-weight: 600;
+}
+
+/* penanda fokus saat pindah dengan tombol tab */
+.problem-card:focus-visible,
+.back-button:focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: 3px;
+}
+
+/* layar HP: progress turun ke bawah judul, grid 2 kolom */
+/* layar tablet / laptop kecil: progress turun ke bawah judul */
+@media (max-width: 900px) {
+    .detail-header {
+        flex-wrap: wrap;
+    }
+    .detail-progress {
+        width: 100%;
+    }
+}
+
+/* layar HP: grid 2 kolom */
+@media (max-width: 600px) {
+    .problem-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+}
