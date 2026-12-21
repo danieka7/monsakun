@@ -1,0 +1,153 @@
+/* isi dashboard yang di-scroll, karena .student-main overflow: hidden (StudentLayout.css) */
+.dash-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin-top: 28px;
+    /* ruang untuk garis fokus supaya tidak terpotong */
+    padding: 4px;
+}
+
+/* tiga kotak angka */
+.stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.stat-card {
+    padding: 28px 32px;
+    border-radius: 30px;
+}
+
+.stat-card h2 {
+    font-family: var(--heading-font);
+    font-size: 22px;
+}
+
+.stat-value {
+    font-family: var(--heading-font);
+    font-size: 48px;
+    font-weight: 600;
+}
+
+/* level di kiri, hasil terbaru di kanan */
+.dash-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 48px;
+    margin-top: 36px;
+}
+
+.dash-title {
+    margin-bottom: 16px;
+    font-family: var(--heading-font);
+    font-size: 28px;
+}
+
+.dash-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0;
+    list-style: none;
+}
+
+/* satu baris level (seluruh baris bisa diklik) dan satu baris hasil terbaru */
+.dash-level,
+.dash-recent {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    border-radius: 20px;
+    background: var(--panel-grey);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.dash-level:focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: 3px;
+}
+
+/* kotak nomor level */
+.dash-level-num {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    font-family: var(--heading-font);
+    font-size: 22px;
+}
+
+/* judul + keterangan mengisi sisa ruang */
+.dash-level-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.dash-level-info strong {
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.dash-level-info small {
+    color: #555;
+    font-size: 14px;
+}
+
+/* progress bar + angka x/10 */
+.dash-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 180px;
+    font-size: 14px;
+}
+
+/* .progress-track dari Home.css dibuat lebih tipis di baris ini */
+.dash-progress .progress-track {
+    height: 8px;
+}
+
+/* label status terbit */
+.badge {
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+}
+
+.badge.ready {
+    background: var(--mint);
+}
+
+.badge.draft {
+    background: var(--yellow);
+}
+
+.dash-score {
+    font-family: var(--heading-font);
+    font-size: 22px;
+}
+
+/* laptop kecil dan tablet: hasil terbaru pindah ke bawah daftar level */
+@media (max-width: 1200px) {
+    .dash-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* HP: kotak angka bertumpuk; progress bar disembunyikan, angkanya tetap ada di keterangan */
+@media (max-width: 600px) {
+    .stat-row {
+        grid-template-columns: 1fr;
+    }
+    .dash-progress {
+        display: none;
+    }
+}

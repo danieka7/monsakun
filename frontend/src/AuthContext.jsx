@@ -83,3 +83,8 @@ export function AuthProvider({ children }){
 export function useAuth(){
     return useContext(AuthContext)
 }
+
+// alamat beranda tiap peran, dipakai oleh login, register/daftar, dan components/RoleRoute.jsx
+export function homePath(role){
+    return role === "teacher" ? "/teacher" : "/home";
+}

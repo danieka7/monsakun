@@ -9,6 +9,12 @@ import "./StudentLayout.css";
 
 import logo from "../assets/monsakun-logo.svg";
 
+// menu sidebar tiap peran, isinya [alamat, label]
+const menus = {
+    student: [["/home", "Beranda"], ["/ranking", "Peringkat"]],
+    teacher: [["/teacher", "Dashboard"], ["/teacher/levels", "Kelola level"], ["/teacher/students", "Siswa"]],
+}
+
 export default function StudentLayout({ user, hideSidebar, children }) {
     const { logout } = useAuth();
 
@@ -19,8 +25,10 @@ export default function StudentLayout({ user, hideSidebar, children }) {
                 <img src={logo} alt="" className="student-logo"/>
                 
                 <nav className="student-nav">
-                    <NavLink to="/home">Beranda</NavLink>
-                    <NavLink to="/ranking">Peringkat</NavLink>
+                    {menus[user.role].map(([to, label]) => (
+                        // end: menu Dashboard (/teacher) tidak ikut aktif di halaman /teacher/...
+                        <NavLink key={to} to={to} end={to === "/teacher"}>{label}</NavLink>
+                    ))}
                     <Link to="/login" onClick={logout}>Keluar</Link>
                 </nav>
             </aside>

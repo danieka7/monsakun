@@ -12,6 +12,11 @@ import Problem from "./pages/Problem";
 
 import Ranking from "./pages/Ranking";
 
+import TeacherDashboard from "./pages/TeacherDashboard";
+
+// penjaga rute per peran, dari frontend/src/components/RoleRoute.jsx
+import RoleRoute from "./components/RoleRoute";
+
 // daftar rute halaman
 export default function App() {
   return (
@@ -19,12 +24,21 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/home" element={<Home />} />
-        <Route path="/levels/:levelId" element={<Level />} />
-        <Route path="/problems/:problemId" element={<Problem />} />
-        <Route path="/ranking/" element={<Ranking />} />
+
+        {/* rute siswa */}
+        <Route element={<RoleRoute role="student"/>}>
+          <Route path="/home" element={<Home />} />
+          <Route path="/levels/:levelId" element={<Level />} />
+          <Route path="/problems/:problemId" element={<Problem />} />
+          <Route path="/ranking" element={<Ranking />} />
+        </Route>
+
+        {/* rute guru */}
+        <Route element={<RoleRoute role="teacher"/>}>
+          <Route path="/teacher" element={<TeacherDashboard/>} />
+        </Route>
+
         <Route path="*" element={<Navigate to="/login" />} />
-        {/* <Route path="/*" element={<Register />}/> */}
       </Routes>
     </BrowserRouter>
   );

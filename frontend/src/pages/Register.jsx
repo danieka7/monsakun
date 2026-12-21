@@ -3,10 +3,10 @@
 
 // useState untuk menyimpan isi form, pesan error, dan status loading
 import { useState } from "react";
+
 // Link = pindah halaman tanpa reload
-// useNagivate = pindah halaman lewat kode
-import { Link, useNavigate } from "react-router-dom"; 
-import { useAuth } from "../AuthContext";       // fungsi register(), dari frontend/src/AuthContext.jsx
+import { Link, Navigate } from "react-router-dom"; 
+import { homePath, useAuth } from "../AuthContext"; 
 
 // kerangka halaman dan komponen input, dari frontend/src/components/AuthLayout.jsx
 import AuthLayout, { Field, PasswordField } from "../components/AuthLayout";
@@ -22,10 +22,9 @@ import alertIcon from "../assets/icon-alert.svg";
 
 // halaman Daftar: form nama, username, kelas, password
 export default function Register() {
-  // fungsi register dari frontend/src/AuthContext.jsx
-  const { register } = useAuth();
-  // untuk pindah halaman, setelah register berhasil
-  const navigate = useNavigate();
+  // fungsi register dan data user dari frontend/src/AuthContext.jsx
+  const { register, user, loading } = useAuth();
+
 
   // semua isi form dalam satu objek
   // nama key sengaja disamakan dengan yang dibaca POST /api/auth/register di backend/routes/auth.js
@@ -58,13 +57,21 @@ export default function Register() {
     // kirim ke POST /api/auth/register (backend/routes/auth.js)
     try {
       await register(form);
-      navigate("/home");
     } catch (err) {
       setError(err.message); // contoh "Username sudah dipakai"
     } finally {
       // selesai memproses
       setBusy(false);
     }
+  }
+
+  // token masih dicek ke GET /api/auth/me
+  if(loading){
+    return <p>Memuat...</p>;
+  }
+  // sudah login (token masih valid, atau baru berhasil daftar), langsung ke beranda sesuai role
+  if(user) {
+    return <Navigate to={homePath(user.role)} replace/>;
   }
 
   return (

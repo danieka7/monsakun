@@ -49,36 +49,13 @@
     background: #fff;
 }
 
-/* dua kolom: level di kiri, peringkat di kanan */
-.home-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 430px;
-    gap: 56px;
-    margin-top: 36px;
-}
 
-/* judul section "pilih level" dan "peringkat"*/
+/* judul section "pilih level"*/
 .home-title {
     margin-top: 20px;
     margin-bottom: 20px;
     font-family: var(--heading-font);
     font-size: 30px;
-}
-
-.home-title-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-}
-
-/* panah merah ke ranking */
-.home-more {
-    /* area klik lebih besar dari karakter panahnya */
-    padding: 0 8px;
-    font-size: 36px;
-    line-height: 1;
-    text-decoration: none;
-    color: var(--red);
 }
 
 /* kartu level disusun vertikal */
@@ -137,8 +114,7 @@
 }
 
 /* penanda fokus saat pindah dengan tombol tab */
-.level-button:focus-visible,
-.home-more:focus-visible {
+.level-button:focus-visible {
     outline: 3px solid var(--text);
     outline-offset: 3px;
 }
@@ -186,49 +162,6 @@
     margin-right: 40px;
 }
 
-/* panel abu abu daftar peringkat */
-/* .rank-list {
-    padding: 16px 8px;
-    list-style: none;
-    background: var(--panel-grey);
-    border-radius: 28px;
-} */
-
-/* satu baris peringkat */
-.rank-row {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding: 14px 20px;
-    border-radius: 16px;
-    font-size: 18px;
-}
-
-/* baris milik siswa yang login */
-.rank-row.me {
-    background: var(--yellow);
-    font-weight: 600;
-}
-
-/* nomor peringkat */
-.rank-num {
-    width: 20px;
-    text-align: center;
-}
-
-/* nama mengisi sisa ruang, bintang terdorong ke kanan */
-.rank-name {
-    flex: 1;
-}
-
-
-/* layar laptop kecil dan tablet: peringkat pindah ke bawah daftar level */
-@media (max-width: 1200px) {
-    .home-grid {
-        grid-template-columns: 1fr;
-        gap: 36px;
-    }
-}
 
 /* layar HP: isi kartu disusun vertikal, hiasan disembunyikan */
 @media (max-width: 600px) {
