@@ -14,6 +14,8 @@ import Ranking from "./pages/Ranking";
 
 import TeacherDashboard from "./pages/TeacherDashboard";
 
+import TeacherLevels from "./pages/TeacherLevels";
+
 // penjaga rute per peran, dari frontend/src/components/RoleRoute.jsx
 import RoleRoute from "./components/RoleRoute";
 
@@ -26,7 +28,7 @@ export default function App() {
         <Route path="/register" element={<Register />} />
 
         {/* rute siswa */}
-        <Route element={<RoleRoute role="student"/>}>
+        <Route element={<RoleRoute role="student" />}>
           <Route path="/home" element={<Home />} />
           <Route path="/levels/:levelId" element={<Level />} />
           <Route path="/problems/:problemId" element={<Problem />} />
@@ -34,8 +36,9 @@ export default function App() {
         </Route>
 
         {/* rute guru */}
-        <Route element={<RoleRoute role="teacher"/>}>
-          <Route path="/teacher" element={<TeacherDashboard/>} />
+        <Route element={<RoleRoute role="teacher" />}>
+          <Route path="/teacher" element={<TeacherDashboard />} />
+          <Route path="/teacher/levels" element={<TeacherLevels />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/login" />} />

@@ -1,0 +1,134 @@
+/* judul halaman di kiri, tombol di kanan */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.page-title {
+    font-family: var(--heading-font);
+    font-size: 40px;
+    color: var(--red);
+}
+
+.page-header p {
+    margin-top: 4px;
+    font-size: 18px;
+    color: #555;
+}
+
+/* tombol bulat, link maupun button */
+.pill {
+    display: inline-block;
+    padding: 12px 28px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    font-family: var(--body-font);
+    font-size: 16px;
+    text-decoration: none;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.pill.outline {
+    background: #fff;
+    border-color: var(--field-border);
+}
+
+.pill:focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: 3px;
+}
+
+.pill:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* grid kartu level, jumlah kolom menyesuaikan lebar layar.
+   grid ini yang di-scroll, karena .student-main overflow: hidden (StudentLayout.css) */
+.manage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+    gap: 24px;
+    align-content: start;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin-top: 32px;
+    /* ruang untuk garis fokus supaya tidak terpotong */
+    padding: 4px;
+}
+
+/* satu kartu level, juga dipakai untuk form */
+.manage-card {
+    padding: 32px;
+    border-radius: 30px;
+    background: var(--panel-grey);
+}
+
+.manage-card h2 {
+    font-family: var(--heading-font);
+    font-size: 28px;
+}
+
+.manage-card p {
+    margin-top: 6px;
+    color: #555;
+}
+
+/* progress bar + angka x/10 soal */
+.manage-progress {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+    font-size: 18px;
+}
+
+/* .progress-track dari Home.css dibuat lebih tipis di kartu ini */
+.manage-progress .progress-track {
+    height: 10px;
+}
+
+.manage-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+/* form buat / ubah level */
+.level-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.level-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 16px;
+}
+
+.level-form input,
+.level-form select {
+    padding: 12px 16px;
+    border: 2px solid var(--field-border);
+    border-radius: 14px;
+    background: var(--field-bg);
+    font: inherit;
+}
+
+/* garis merah menandai field yang sedang diisi */
+.level-form input:focus,
+.level-form select:focus {
+    outline: none;
+    border-color: var(--red);
+}
+
+.form-error {
+    color: var(--red);
+}
