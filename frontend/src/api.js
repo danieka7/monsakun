@@ -26,7 +26,10 @@ export async function api(path, { method = "GET", body } = {}){
     // backend selalu mengirim error dalam bentuk { message },
     // lihat backend/routes/auth.js dan backend/middleware/auth.js
     if(!res.ok){
-        throw new Error(data.message || "Terjadi kesalahan");
+        const error = new Error(data.message || "Terjadi kesalahan");
+        // rincian per aturan dari backend, bentuknya [{ field, message }] (backend/routes/teacher.js)
+        error.errors = data.errors;
+        throw error;
     }
     
     return data;
