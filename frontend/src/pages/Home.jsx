@@ -13,8 +13,6 @@ import StudentLayout from "../components/StudentLayout";
 
 import iconLock from "../assets/icon-lock.svg";
 
-const cardColors = ["mint", "orange", "yellow"];
-const cardSymbols = ["+", "−", "±"];
 
 // labael tombol kartu
 function buttonLabel(level) {
@@ -29,6 +27,9 @@ function buttonLabel(level) {
     } 
     return "Mulai";
 }
+
+const cardColors = ["mint", "orange", "yellow"];
+const cardSymbols = ["+", "−", "±"];
 
 // satu kartu satu level
 function LevelCard({ level, color, symbol }) {
@@ -51,9 +52,10 @@ function LevelCard({ level, color, symbol }) {
                 )}
             </div>
             
+            {/* kalau level terbuka, tampilkan progress */}
             {level.unlocked ? (
                 <>
-                    <span className="level-symbol" aria-hidden="true">{symbol}</span>
+                    {/* <span className="level-symbol" aria-hidden="true">{symbol}</span> */}
                     <div className="level-progress">
                         <div
                             className="progress-track"
@@ -68,7 +70,9 @@ function LevelCard({ level, color, symbol }) {
                         <span>{level.solvedCount}/{level.total}</span>
                     </div>
                 </>
-            ) : (
+            ) 
+            // kalau level belum terbuka, menampilkan ikon gembok
+            : (
                 <img src={iconLock} alt="" className="level-lock" />
             )}
         </article>
@@ -100,9 +104,15 @@ export default function Home(){
     }
 
     const stars = levels.reduce((sum, level) => sum + level.solvedCount, 0) * 10;
+    const firstName = user.name.split(" ")[0];
     return (
       <StudentLayout user={user} stars={stars}>
-        <h1 className="home-greeting">Halo, {user.name}</h1>
+
+        <h1 className="home-greeting">
+            <span className="avatar big orange" aria-hidden="true">{firstName[0]}</span>
+            Halo, {user.name}
+        </h1>
+        <h2 className="home-title">Pilih Level</h2>
 
         {error && <p role="alert">{error}</p>}
         {levels.length === 0 && !error && <p>Belum ada level.</p>}

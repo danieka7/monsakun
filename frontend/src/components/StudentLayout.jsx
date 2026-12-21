@@ -25,14 +25,6 @@ export default function StudentLayout({ user, stars, children }) {
             </aside>
 
             <main className="student-main">
-                <header className="student-topbar">
-                    <span>
-                        <span className="star" aria-hidden="true">★</span> {stars}
-                        <span className="sr-only"> bintang</span>
-                    </span>
-                    <span>{user.name} | Kelas {user.grade}</span>
-                </header>
-
                 {children}
             </main>
         </div>

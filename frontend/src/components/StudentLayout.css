@@ -1,9 +1,10 @@
 .student-page {
-    min-height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
     display: grid;
     /* lebar sidebar */
-    grid-template-columns: 270px 1fr;
-    padding: 20px 20px 20px 0;
+    grid-template-columns: 300px 1fr;
+    /* padding: 20px 20px 20px 0; */
     background: var(--mint) url("../assets/texturebackground-pattern.svg");
 }
 
@@ -19,7 +20,7 @@
 
 /* logo sidebar */
 .student-logo {
-    width: 150px;
+    width: 200px;
 }
 
 /* daftar menu sidebar */
@@ -36,7 +37,8 @@
     margin-right: 24px;
     padding: 20px 0;
     border-radius: 0 999px 999px 0;
-    font-size: 22px;
+    font-size: 24px;
+    font-family: var(--heading-font);
     text-align: center;
     text-decoration: none;
     color: var(--text);
@@ -56,6 +58,10 @@
 
 /* panel putih dengan isi halaman */
 .student-main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
     /* supaya isi grid bisa mengecil, tidak melebar ke luar layar */
     padding: 40px 56px;
     min-width: 0;
