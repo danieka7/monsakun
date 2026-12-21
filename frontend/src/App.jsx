@@ -8,6 +8,7 @@ import Home from "./pages/Home";
 
 import Level from "./pages/Level";
 
+import Problem from "./pages/Problem";
 
 // daftar rute halaman
 export default function App() {
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/home" element={<Home />} />
         <Route path="/levels/:levelId" element={<Level />} />
+        <Route path="/problems/:problemId" element={<Problem />} />
         <Route path="*" element={<Navigate to="/login" />} />
         {/* <Route path="/*" element={<Register />}/> */}
       </Routes>
