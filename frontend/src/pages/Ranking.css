@@ -1,0 +1,86 @@
+.ranking-title {
+    font-family: var(--heading-font);
+    font-size: 30px;
+}
+
+/* tombol filter Semua / Kelasku */
+.ranking-filter {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.ranking-filter button {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 999px;
+    background: var(--panel-grey);
+    font-family: var(--heading-font);
+    font-size: 18px;
+    cursor: pointer;
+}
+
+/* filter yang sedang dipilih */
+.ranking-filter button[aria-pressed="true"] {
+    background: var(--mint);
+}
+
+/* panel abu abu daftar peringkat.
+   list ini yang di-scroll, karena .student-main overflow: hidden (StudentLayout.css) */
+.rank-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 8px;
+    list-style: none;
+    background: var(--panel-grey);
+    border-radius: 28px;
+}
+
+/* satu baris peringkat */
+.rank-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 14px 20px;
+    border-radius: 16px;
+    font-size: 18px;
+}
+
+/* baris milik siswa yang login */
+.rank-row.me {
+    background: var(--yellow);
+    font-weight: 600;
+}
+
+/* nomor peringkat, muat 2 digit */
+.rank-num {
+    width: 28px;
+    text-align: center;
+}
+
+/* nama mengisi sisa ruang, angka terdorong ke kanan */
+.rank-name {
+    flex: 1;
+}
+
+.rank-name small,
+.rank-tries {
+    color: #555;
+}
+
+.rank-tries {
+    width: 120px;
+    text-align: right;
+}
+
+/* layar HP: isi baris boleh turun ke bawah supaya tidak sesak */
+@media (max-width: 600px) {
+    .rank-row {
+        flex-wrap: wrap;
+        gap: 8px 16px;
+    }
+    .rank-tries {
+        width: auto;
+    }
+}

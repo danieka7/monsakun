@@ -187,12 +187,12 @@
 }
 
 /* panel abu abu daftar peringkat */
-.rank-list {
+/* .rank-list {
     padding: 16px 8px;
     list-style: none;
     background: var(--panel-grey);
     border-radius: 28px;
-}
+} */
 
 /* satu baris peringkat */
 .rank-row {
@@ -221,9 +221,6 @@
     flex: 1;
 }
 
-.rank-stars {
-    font-size: 15px;
-}
 
 /* layar laptop kecil dan tablet: peringkat pindah ke bawah daftar level */
 @media (max-width: 1200px) {
