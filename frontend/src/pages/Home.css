@@ -81,7 +81,7 @@
     color: var(--red);
 }
 
-/* kartu elvel disusun vertikal */
+/* kartu level disusun vertikal */
 .level-list {
     display: flex;
     flex-direction: column;
@@ -90,6 +90,7 @@
     min-height: 0;
     overflow-y: auto;
     scrollbar-width: none;
+    border-radius: 30px;
 }
 
 /* satu kartu level */

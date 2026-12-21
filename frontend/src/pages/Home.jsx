@@ -29,7 +29,6 @@ function buttonLabel(level) {
 }
 
 const cardColors = ["mint", "orange", "yellow"];
-const cardSymbols = ["+", "−", "±"];
 
 // satu kartu satu level
 function LevelCard({ level, color, symbol }) {
@@ -55,7 +54,6 @@ function LevelCard({ level, color, symbol }) {
             {/* kalau level terbuka, tampilkan progress */}
             {level.unlocked ? (
                 <>
-                    {/* <span className="level-symbol" aria-hidden="true">{symbol}</span> */}
                     <div className="level-progress">
                         <div
                             className="progress-track"
@@ -122,7 +120,6 @@ export default function Home(){
               key={level.id}
               level={level}
               color={cardColors[i % cardColors.length]}
-              symbol={cardSymbols[i % cardSymbols.length]}
             />
           ))}
         </div>

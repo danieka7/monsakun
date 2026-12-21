@@ -67,7 +67,8 @@
     min-width: 0;
     background: #fff;
     /* pojok frame tumpul */
-    border-radius: 60px;
+    border-top-left-radius: 60px;
+    border-bottom-left-radius: 60px;
 }
 
 /* baris bintang + nama di kanan atas */

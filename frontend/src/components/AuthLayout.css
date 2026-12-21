@@ -87,7 +87,7 @@
 
 /* form: field disusun vertikal dengan jarak sama */
 .auth-form {
-  width: 100%;
+  width: 150%;
   max-width: 490px; /* lebar field sesuai desain */
   display: flex;
   flex-direction: column;
@@ -103,7 +103,7 @@
   padding: 0 28px;
   background: var(--field-bg);
   border: 1px solid var(--field-border);
-  border-radius: 999px; /* angka besar = ujung bulat penuh */
+  border-radius: 65px; /* angka besar = ujung bulat penuh */
 }
 
 /* garis merah saat input di dalamnya sedang diketik */
@@ -123,7 +123,7 @@
   border: 0;
   background: transparent;
   font: inherit; /* pakai font League Spartan dari body */
-  font-size: 16px;
+  font-size: 20px;
   outline: none; /* penanda fokus sudah ditangani .field:focus-within */
 }
 
