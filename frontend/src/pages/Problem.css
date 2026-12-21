@@ -4,7 +4,7 @@
 /* latar mint berpola, panel putih mulai 80px dari atas */
 .story-page {
     height: 100dvh;
-    padding-top: 80px;
+    padding-top: 30px;
     background: var(--mint) url("../assets/texturebackground-pattern.svg") center / cover;
 }
 
@@ -13,7 +13,7 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 30px;
     padding: 40px 56px;
     background: #fff;
     border-radius: 60px 60px 0 0;
@@ -32,6 +32,7 @@
     /* ruang untuk garis fokus supaya tidak terpotong */
     padding: 4px;
     scrollbar-width: none;
+    border-radius: 32px;
 }
 
 /* kotak kuning berisi tugas dan ekspresi */

@@ -235,7 +235,7 @@ function Problem({ problemId }) {
                     >
                         <div className="detail-fill" style={{ width: `${percent}%` }} />
                     </div>
-                    <span>{solvedCount} selesai</span>
+                    <span>{solvedCount} / {level.total}</span>
                 </div>
             </header>
 
