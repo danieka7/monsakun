@@ -41,37 +41,49 @@ import TeacherStudentDetail from "./pages/TeacherStudentDetail";
 // penjaga rute per peran, dari frontend/src/components/RoleRoute.jsx
 import RoleRoute from "./components/RoleRoute";
 
+// membungkus halaman dan mengatur judul tab browser, dipakai oleh rute di App()
+function Page({ title, children }) {
+  return (
+    <>
+      <title>{`${title} | Monsakun`}</title>
+      {children}
+    </>
+  );
+}
+
+
+
 // daftar rute halaman
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
         {/* rute terbuka, bisa dibuka tanpa login */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Page title="Masuk"> <Login /> </Page>} />
+        <Route path="/register" element={<Page title="Daftar"><Register /></Page>} />
 
         {/* rute siswa, dijaga RoleRoute. bagian :levelId dan :problemId dibaca halaman lewat useParams() */}
         <Route element={<RoleRoute role="student" />}>
-          <Route path="/home" element={<Home />} />
-          <Route path="/levels/:levelId" element={<Level />} />
-          <Route path="/problems/:problemId" element={<Problem />} />
+          <Route path="/home" element={<Page title="Beranda"><Home /></Page>} />
+          <Route path="/levels/:levelId" element={<Page title="Daftar Soal"><Level /></Page>} />
+          <Route path="/problems/:problemId" element={<Page title="Kerjakan Soal"><Problem /></Page>} />
         </Route>
 
         {/* rute guru, dijaga RoleRoute */}
         <Route element={<RoleRoute role="teacher" />}>
-          <Route path="/teacher" element={<TeacherDashboard />} />
-          <Route path="/teacher/levels" element={<TeacherLevels />} />
-          <Route path="/teacher/levels/:levelId/problems" element={<TeacherProblems />} />
+          <Route path="/teacher" element={<Page title="Dashboard Guru"><TeacherDashboard /></Page>} />
+          <Route path="/teacher/levels" element={<Page title="Kelola Level"><TeacherLevels /></Page>} />
+          <Route path="/teacher/levels/:levelId/problems" element={<Page title="Kelola Soal"><TeacherProblems /></Page>} />
           {/* form yang sama dipakai untuk buat soal (new) dan ubah soal (edit) */}
-          <Route path="/teacher/levels/:levelId/problems/new" element={<TeacherProblemForm />} />
-          <Route path="/teacher/problems/:problemId/edit" element={<TeacherProblemForm />} />
-          <Route path="/teacher/students" element={<TeacherStudents />} />
-          <Route path="/teacher/students/:userId" element={<TeacherStudentDetail />} />
+          <Route path="/teacher/levels/:levelId/problems/new" element={<Page title="Buat Soal"><TeacherProblemForm /></Page>} />
+          <Route path="/teacher/problems/:problemId/edit" element={<Page title="Ubah Soal"><TeacherProblemForm /></Page>} />
+          <Route path="/teacher/students" element={<Page title="Daftar Siswa"><TeacherStudents /></Page>} />
+          <Route path="/teacher/students/:userId" element={<Page title="Detail Siswa"><TeacherStudentDetail /></Page>} />
         </Route>
 
         {/* rute untuk siswa dan guru, cukup sudah login */}
         <Route element={<RoleRoute />}>
-          <Route path="/ranking" element={<Ranking />} />
+          <Route path="/ranking" element={<Page title="Peringkat"><Ranking /></Page>} />
         </Route>
 
         {/* alamat lain dilempar ke halaman masuk */}
