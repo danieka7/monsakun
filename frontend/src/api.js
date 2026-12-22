@@ -6,6 +6,7 @@ export async function api(path, { method = "GET", body } = {}){
     // ambil token yang disimpan saat login oleh frontend/src/AuthContext.jsx
     const token = localStorage.getItem("token");
 
+    // kirim request ke backend, contoh path "/levels" menjadi http://localhost:3000/api/levels
     const res = await fetch(BASE_URL + path, {
         method,
         headers: {
@@ -32,5 +33,6 @@ export async function api(path, { method = "GET", body } = {}){
         throw error;
     }
     
+    // dipakai oleh halaman yang memanggil api(), lewat .then() atau await
     return data;
 }

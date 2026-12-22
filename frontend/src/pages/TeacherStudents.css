@@ -1,3 +1,6 @@
+/* GAYA HALAMAN DAFTAR SISWA, diimport di frontend/src/pages/TeacherStudents.jsx */
+/* variabel seperti var(--text) dari frontend/src/index.css */
+
 /* pilihan kelas di kanan atas */
 .filter-select {
     padding: 12px 20px;
@@ -9,6 +12,7 @@
     cursor: pointer;
 }
 
+/* penanda fokus saat pindah dengan tombol tab */
 .filter-select:focus-visible {
     outline: 3px solid var(--text);
     outline-offset: 3px;
@@ -21,17 +25,19 @@
     gap: 14px;
 }
 
+/* nama siswa, link ke halaman detail */
 .student-cell a {
     font-size: 18px;
     color: var(--text);
 }
 
+/* penanda fokus saat pindah dengan tombol tab */
 .student-cell a:focus-visible {
     outline: 3px solid var(--text);
     outline-offset: 3px;
 }
 
-/* status siswa yang belum pernah mencoba */
+/* status siswa yang belum pernah mencoba dan level yang belum mulai / terkunci, dipakai juga oleh TeacherStudentDetail.jsx */
 .badge.idle {
     background: var(--locked);
 }

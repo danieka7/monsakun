@@ -1,3 +1,7 @@
+/* GAYA DASHBOARD GURU, diimport di frontend/src/pages/TeacherDashboard.jsx */
+/* .stat-*, .dash-*, dan .badge dipakai juga oleh TeacherStudentDetail.jsx; .badge juga oleh TeacherProblems.jsx, TeacherProblemForm.jsx, dan TeacherStudents.jsx */
+/* variabel seperti var(--mint) dari frontend/src/index.css */
+
 /* isi dashboard yang di-scroll, karena .student-main overflow: hidden (StudentLayout.css) */
 .dash-body {
     flex: 1;
@@ -15,16 +19,19 @@
     gap: 24px;
 }
 
+/* satu kotak angka, warna latarnya dari class .mint / .orange / .yellow di Home.css */
 .stat-card {
     padding: 28px 32px;
     border-radius: 30px;
 }
 
+/* label di atas angka */
 .stat-card h2 {
     font-family: var(--heading-font);
     font-size: 22px;
 }
 
+/* angka besar */
 .stat-value {
     font-family: var(--heading-font);
     font-size: 48px;
@@ -39,12 +46,14 @@
     margin-top: 36px;
 }
 
+/* judul tiap kolom */
 .dash-title {
     margin-bottom: 16px;
     font-family: var(--heading-font);
     font-size: 28px;
 }
 
+/* daftar baris disusun vertikal */
 .dash-list {
     display: flex;
     flex-direction: column;
@@ -66,6 +75,7 @@
     text-decoration: none;
 }
 
+/* penanda fokus saat pindah dengan tombol tab */
 .dash-level:focus-visible {
     outline: 3px solid var(--text);
     outline-offset: 3px;
@@ -86,16 +96,18 @@
 /* judul + keterangan mengisi sisa ruang */
 .dash-level-info {
     flex: 1;
-    min-width: 0;
+    min-width: 0; /* supaya teks panjang tidak mendorong isi lain keluar baris */
     display: flex;
     flex-direction: column;
 }
 
+/* judul level atau nama siswa */
 .dash-level-info strong {
     font-size: 20px;
     font-weight: 500;
 }
 
+/* keterangan kecil abu-abu */
 .dash-level-info small {
     color: #555;
     font-size: 14px;
@@ -122,14 +134,17 @@
     font-size: 14px;
 }
 
+/* hijau: sudah siap / terbit / selesai */
 .badge.ready {
     background: var(--mint);
 }
 
+/* kuning: masih draf / berjalan */
 .badge.draft {
     background: var(--yellow);
 }
 
+/* angka soal selesai di hasil terbaru */
 .dash-score {
     font-family: var(--heading-font);
     font-size: 22px;

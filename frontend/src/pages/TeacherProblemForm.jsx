@@ -49,6 +49,7 @@ function nextCardKey(cards) {
     return `c${Math.max(0, ...numbers) + 1}`;
 }
 
+// halaman form buat dan ubah soal
 export default function TeacherProblemForm() {
     // levelId ada saat buat soal, problemId ada saat ubah soal (route di frontend/src/App.jsx)
     const { levelId: levelParam, problemId } = useParams();
@@ -58,15 +59,20 @@ export default function TeacherProblemForm() {
     const navigate = useNavigate();
     // isi form; null selama data awal belum datang
     const [form, setForm] = useState(null);
+    // data level untuk judul di breadcrumb
     const [level, setLevel] = useState(null);
+    // pesan gagal memuat data awal
     const [loadError, setLoadError] = useState("");
     // daftar pesan error saat simpan
     const [errors, setErrors] = useState([]);
+    // true = tombol nonaktif dan bertuliskan "Memproses..."
     const [busy, setBusy] = useState(false);
 
     // isi awal form: soal lama (ubah) atau form kosong dengan nomor berikutnya (buat)
     // sekaligus ambil daftar level untuk judul di breadcrumb
     useEffect(() => {
+        // ada problemId = ubah soal: ambil soal lama. tidak ada = buat soal: ambil daftar soal untuk mencari nomor kosong
+        // keduanya dari backend/routes/teacher.js
         const request = problemId
             ? Promise.all([api(`/teacher/problems/${problemId}`), api("/teacher/levels")]).then(([problem, levels]) => ({
                   form: {
@@ -88,6 +94,7 @@ export default function TeacherProblemForm() {
                   levels,
               }));
 
+        // setelah data datang, isi form dan cari level pemilik soal
         request
             .then(({ form, levels }) => {
                 setForm(form);
@@ -133,10 +140,12 @@ export default function TeacherProblemForm() {
         }));
     }
 
+    // tambah alternatif jawaban kosong
     function addAnswer() {
         setForm((f) => ({ ...f, answers: [...f.answers, []] }));
     }
 
+    // hapus satu alternatif jawaban
     function removeAnswer(index) {
         setForm((f) => ({ ...f, answers: f.answers.filter((_, i) => i !== index) }));
     }
@@ -150,6 +159,7 @@ export default function TeacherProblemForm() {
             setErrors(["Alternatif 1 belum berisi kartu"]);
             return;
         }
+        // semua alternatif harus sama panjang, aturannya di backend/models/Problem.js
         if (form.answers.some((a) => a.length !== slotCount)) {
             setErrors([`Semua alternatif harus berisi ${slotCount} kartu, sama dengan Alternatif 1`]);
             return;
@@ -172,6 +182,7 @@ export default function TeacherProblemForm() {
                 method: problemId ? "PUT" : "POST",
                 body,
             });
+            // berhasil: kembali ke daftar soal (frontend/src/pages/TeacherProblems.jsx)
             navigate(`/teacher/levels/${form.levelId}/problems`);
         } catch (err) {
             // rincian per aturan kalau ada (dari api.js), selain itu pesan umum, contoh "Nomor sudah dipakai"
@@ -181,13 +192,16 @@ export default function TeacherProblemForm() {
         }
     }
 
+    // gagal memuat, tampilkan pesannya saja
     if (loadError) {
         return <StudentLayout user={user}><p role="alert">{loadError}</p></StudentLayout>;
     }
+    // data belum datang
     if (!form) {
         return <StudentLayout user={user}><p>Memuat...</p></StudentLayout>;
     }
 
+    // alamat daftar soal, untuk tombol Batal dan breadcrumb
     const backTo = `/teacher/levels/${form.levelId}/problems`;
     const levelTitle = level ? `Level ${level.number} · ${level.title}` : "Level";
     // label K1, K2, ... mengikuti urutan kartu; key aslinya tetap dipakai untuk data
@@ -198,11 +212,13 @@ export default function TeacherProblemForm() {
     return (
         <StudentLayout user={user}>
             <form className="problem-form" onSubmit={handleSubmit}>
+                {/* jalur halaman: Kelola level › level › soal */}
                 <nav className="breadcrumb" aria-label="Lokasi halaman">
                     <Link to="/teacher/levels">Kelola level</Link> › <Link to={backTo}>{levelTitle}</Link> ›{" "}
                     <span>{problemId ? `Soal ${form.order}` : "Soal baru"}</span>
                 </nav>
 
+                {/* judul dan tombol Batal / Simpan */}
                 <header className="page-header">
                     <h1 className="page-title">{problemId ? "Ubah soal" : "Buat soal baru"}</h1>
                     <div className="manage-actions">
@@ -213,6 +229,7 @@ export default function TeacherProblemForm() {
                     </div>
                 </header>
 
+                {/* daftar pesan error, satu baris untuk tiap aturan yang dilanggar */}
                 {errors.length > 0 && (
                     <ul className="form-error" role="alert">
                         {errors.map((message, i) => <li key={i}>{message}</li>)}
@@ -222,6 +239,7 @@ export default function TeacherProblemForm() {
                 <div className="form-columns">
                     {/* kiri: data soal dan kartu kalimat */}
                     <section>
+                        {/* nomor soal dan operasi hitung */}
                         <div className="form-fields">
                             <label>
                                 Nomor soal
@@ -232,6 +250,7 @@ export default function TeacherProblemForm() {
                                 <input value={form.expression} placeholder="8 - 3" onChange={(e) => setField("expression", e.target.value)} required />
                             </label>
                         </div>
+                        {/* instruksi, boleh kosong */}
                         <label className="form-wide">
                             Instruksi (kosongkan untuk teks otomatis)
                             <input
@@ -241,18 +260,22 @@ export default function TeacherProblemForm() {
                             />
                         </label>
 
+                        {/* daftar kartu kalimat */}
                         <h2 className="form-title">Kartu kalimat</h2>
                         <p className="form-hint">Kartu yang tidak dipakai di kunci jawaban otomatis menjadi pengecoh.</p>
                         <ul className="card-list">
                             {form.cards.map((card) => (
                                 <li key={card.key} className="card-row">
+                                    {/* label kartu: hijau = dipakai di jawaban, oranye = pengecoh */}
                                     <span className={`card-label ${used.has(card.key) ? "mint" : "orange"}`}>{labels[card.key]}</span>
+                                    {/* teks kartu */}
                                     <input
                                         aria-label={`Teks kartu ${labels[card.key]}`}
                                         value={card.text}
                                         onChange={(e) => updateCard(card.key, { text: e.target.value })}
                                         required
                                     />
+                                    {/* jenis kartu, pilihannya dari cardTypes di atas */}
                                     <select
                                         aria-label={`Jenis kartu ${labels[card.key]}`}
                                         value={card.type}
@@ -284,16 +307,19 @@ export default function TeacherProblemForm() {
                             Siswa dianggap benar jika susunannya sama dengan salah satu alternatif.
                             Klik kartu di bawah untuk menambah, klik kartu di urutan untuk mengeluarkannya.
                         </p>
+                        {/* satu kotak untuk tiap alternatif jawaban */}
                         {form.answers.map((answer, i) => (
                             <div key={i} className="answer-box">
                                 <div className="answer-head">
                                     <h3>Alternatif {i + 1}</h3>
+                                    {/* alternatif terakhir tidak bisa dihapus, minimal harus ada satu */}
                                     {form.answers.length > 1 && (
                                         <button type="button" className="icon-button" aria-label={`Hapus alternatif ${i + 1}`} onClick={() => removeAnswer(i)}>
                                             ×
                                         </button>
                                     )}
                                 </div>
+                                {/* urutan kartu yang sudah dipilih, klik untuk mengeluarkan */}
                                 <ol className="answer-chips">
                                     {answer.length === 0 && <li className="form-hint">Belum ada kartu</li>}
                                     {answer.map((key, p) => (
@@ -309,6 +335,7 @@ export default function TeacherProblemForm() {
                                         </li>
                                     ))}
                                 </ol>
+                                {/* pilihan kartu, klik untuk menambah ke urutan */}
                                 <div className="answer-pick">
                                     {/* satu kartu hanya boleh sekali di satu alternatif */}
                                     {form.cards.map((card) => (
@@ -326,6 +353,7 @@ export default function TeacherProblemForm() {
                             </div>
                         ))}
                         <button type="button" className="dashed-button" onClick={addAnswer}>+ Tambah alternatif jawaban</button>
+                        {/* peringatan hanya saat mengubah soal lama */}
                         {problemId && (
                             <p className="form-hint">Mengubah kunci jawaban tidak menghitung ulang percobaan siswa yang sudah ada.</p>
                         )}

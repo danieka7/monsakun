@@ -1,11 +1,12 @@
 // HALAMAN DAFTAR (/register)
-// bagian yang perlu disambungkan ke backend ditandai [BACKEND]
+// data dikirim ke POST /api/auth/register di backend/routes/auth.js
 
 // useState untuk menyimpan isi form, pesan error, dan status loading
 import { useState } from "react";
 
-// Link = pindah halaman tanpa reload
+// Link = pindah halaman tanpa reload, Navigate = pindahkan halaman otomatis
 import { Link, Navigate } from "react-router-dom"; 
+// fungsi register dan alamat beranda tiap peran, dari frontend/src/AuthContext.jsx
 import { homePath, useAuth } from "../AuthContext"; 
 
 // kerangka halaman dan komponen input, dari frontend/src/components/AuthLayout.jsx
@@ -33,7 +34,7 @@ export default function Register() {
     username: "",
     className: "",
     password: "",
-    grade: 4,
+    grade: 4, // aplikasi hanya untuk kelas 4, jadi tidak ada inputnya
   });
   // pesan error di bawah field; string kosong = tidak tampil
   // untuk cek tampilan error, isi sementara: useState("Username sudah dipakai")
@@ -96,7 +97,7 @@ export default function Register() {
           autoComplete="username"
           required
         />
-        {/* input nama kelas, opsional */}
+        {/* input nama kelas. browser tidak mewajibkan, tapi backend/routes/auth.js menolak kalau kosong */}
         <Field
           icon={kelasIcon}
           placeholder="Kelas (contoh: 4A)"

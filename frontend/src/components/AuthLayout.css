@@ -88,7 +88,7 @@
 
 /* form: field disusun vertikal dengan jarak sama */
 .auth-form {
-  width: 150%;
+  width: 150%; /* melebihi kolom, lalu dibatasi max-width di bawah */
   max-width: 490px; /* lebar field sesuai desain */
   display: flex;
   flex-direction: column;
@@ -184,12 +184,14 @@
 
 /* layar HP dan tablet kecil: panel kuning disembunyikan, tampil form saja */
 @media (max-width: 900px) {
+  /* kartu jadi satu kolom */
   .auth-card {
     grid-template-columns: 1fr;
     min-height: auto;
     padding: 24px;
     border-radius: 32px;
   }
+  /* panel kuning disembunyikan */
   .auth-panel {
     display: none;
   }

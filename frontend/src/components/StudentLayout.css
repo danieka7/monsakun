@@ -1,6 +1,11 @@
+/* GAYA KERANGKA HALAMAN SISWA DAN GURU */
+/* diimport di frontend/src/components/StudentLayout.jsx */
+/* warna dan font memakai variabel dari frontend/src/index.css */
+
+/* halaman penuh setinggi layar: sidebar di kiri, panel putih di kanan */
 .student-page {
-    height: 100dvh;
-    overflow: hidden;
+    height: 100dvh; /* tepat setinggi layar */
+    overflow: hidden; /* halaman tidak bisa di-scroll, yang di-scroll isi di dalam panel */
     display: grid;
     /* lebar sidebar */
     grid-template-columns: 300px 1fr;
@@ -14,7 +19,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-top: 36px;
+    padding-top: 36px; /* jarak logo dari tepi atas */
 }
 
 
@@ -37,9 +42,9 @@
 
 /* satu item menu */
 .student-nav a {
-    margin-right: 24px;
+    margin-right: 24px; /* sisa ruang di kanan supaya menu tidak menempel ke panel */
     padding: 20px 0;
-    border-radius: 0 999px 999px 0;
+    border-radius: 0 999px 999px 0; /* bulat di sisi kanan saja */
     font-size: 24px;
     font-family: var(--heading-font);
     text-align: center;
@@ -53,10 +58,10 @@
     color: var(--red);
 }
 
-/* pendanda fokus saat pindah menu dengan tombol tab */
+/* penanda fokus saat pindah menu dengan tombol tab */
 .student-nav a:focus-visible{
     outline: 3px solid var(--red);
-    outline-offset: -3px;
+    outline-offset: -3px; /* garis digambar di dalam tepi menu */
 }
 
 /* panel putih dengan isi halaman */
@@ -64,7 +69,7 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
-    overflow: hidden;
+    overflow: hidden; /* daftar di dalam halaman yang di-scroll, bukan panel ini */
     /* supaya isi grid bisa mengecil, tidak melebar ke luar layar */
     padding: 40px 56px;
     min-width: 0;

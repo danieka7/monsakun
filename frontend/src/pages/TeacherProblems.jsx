@@ -1,4 +1,5 @@
 // Kelola soal (/teacher/levels/:levelId/problems): daftar soal satu level, terbitkan/tarik, hapus
+// useParams = membaca :levelId dari alamat
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -17,13 +18,17 @@ import { MAX_PROBLEMS } from "../constants";
 // sidebar + panel putih, dari frontend/src/components/StudentLayout.jsx
 import StudentLayout from "../components/StudentLayout";
 
+// halaman Kelola soal
 export default function TeacherProblems() {
     // id level dari alamat /teacher/levels/:levelId/problems (frontend/src/App.jsx)
     const { levelId } = useParams();
     // user pasti guru, sudah dijaga RoleRoute di frontend/src/App.jsx
     const { user } = useAuth();
+    // data level untuk judul, null = belum datang
     const [level, setLevel] = useState(null);
+    // daftar soal level ini, null = belum datang
     const [problems, setProblems] = useState(null);
+    // pesan gagal memuat halaman
     const [error, setError] = useState("");
     // pesan gagal terbitkan/hapus, contoh: soal yang sudah dikerjakan siswa tidak boleh dihapus
     const [actionError, setActionError] = useState("");
@@ -67,6 +72,7 @@ export default function TeacherProblems() {
         setBusyId(problem.id);
         try {
             await api(`/teacher/problems/${problem.id}`, { method: "DELETE" });
+            // buang soal itu dari daftar tanpa memuat ulang halaman
             setProblems((list) => list.filter((p) => p.id !== problem.id));
         } catch (err) {
             setActionError(err.message); // contoh "Soal sudah dikerjakan siswa, tarik soal ..."
@@ -75,22 +81,27 @@ export default function TeacherProblems() {
         }
     }
 
+    // gagal memuat, tampilkan pesannya saja
     if (error) {
         return <StudentLayout user={user}><p role="alert">{error}</p></StudentLayout>;
     }
+    // data belum datang
     if (!problems) {
         return <StudentLayout user={user}><p>Memuat...</p></StudentLayout>;
     }
 
+    // judul halaman dan jumlah soal yang sudah terbit
     const title = level ? `Level ${level.number} · ${level.title}` : "Level";
     const publishedCount = problems.filter((p) => p.published).length;
 
     return (
         <StudentLayout user={user}>
+            {/* jalur halaman: Kelola level › level ini */}
             <nav className="breadcrumb" aria-label="Lokasi halaman">
                 <Link to="/teacher/levels">Kelola level</Link> › <span>{title}</span>
             </nav>
 
+            {/* judul, jumlah soal terbit, dan tombol buat soal */}
             <header className="page-header">
                 <div>
                     <h1 className="page-title">Soal {title}</h1>
@@ -102,13 +113,16 @@ export default function TeacherProblems() {
                 )}
             </header>
 
+            {/* pesan gagal terbitkan atau hapus */}
             {actionError && <p className="form-error" role="alert">{actionError}</p>}
 
+            {/* keterangan kalau kosong, atau tabel soal */}
             {problems.length === 0 ? (
                 <p>Belum ada soal di level ini.</p>
             ) : (
                 <div className="manage-table-wrap">
                     <table className="manage-table">
+                        {/* judul kolom */}
                         <thead>
                             <tr>
                                 <th scope="col">No</th>
@@ -119,6 +133,7 @@ export default function TeacherProblems() {
                                 <th scope="col">Aksi</th>
                             </tr>
                         </thead>
+                        {/* satu baris untuk tiap soal */}
                         <tbody>
                             {problems.map((p) => (
                                 <tr key={p.id}>
@@ -127,16 +142,18 @@ export default function TeacherProblems() {
                                     <td>{p.instruction}</td>
                                     <td>{p.slotCount} kartu</td>
                                     <td>
+                                        {/* label Terbit / Draf */}
                                         <span className={`badge ${p.published ? "ready" : "draft"}`}>
                                             {p.published ? "Terbit" : "Draf"}
                                         </span>
                                     </td>
                                     <td>
+                                        {/* tombol terbitkan/tarik, ubah, dan hapus */}
                                         <div className="table-actions">
                                             <button type="button" className="pill outline" disabled={busyId === p.id} onClick={() => togglePublish(p)}>
                                                 {p.published ? "Tarik" : "Terbitkan"}
                                             </button>
-                                            {/* form ubah soal dibuat di langkah berikutnya */}
+                                            {/* membuka form ubah soal, frontend/src/pages/TeacherProblemForm.jsx */}
                                             <Link to={`/teacher/problems/${p.id}/edit`} className="pill outline">Ubah</Link>
                                             <button type="button" className="pill danger" disabled={busyId === p.id} onClick={() => remove(p)}>
                                                 Hapus

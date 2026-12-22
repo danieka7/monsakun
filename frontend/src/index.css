@@ -1,3 +1,4 @@
+/* GAYA DASAR SEMUA HALAMAN, diimport di frontend/src/main.jsx */
 /* muat font dari Google Fonts: Fredoka untuk judul, League Spartan untuk teks biasa */
 /* harus berada di baris paling atas file CSS */
 @import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=League+Spartan:wght@400;500;600&display=swap");
@@ -14,7 +15,7 @@
   --orange: #f5c46a; /* kartu level dan avatar di beranda */
   --locked: #e4e7ec; /* kartu level terkunci */
   --locked-button: #d0d4db; /* tombol "Terkunci" */
-  --dark-green: #006059;
+  --dark-green: #006059; /* tombol gelap di halaman soal (pages/Problem.css) */
   --star: #f5b833; /* ikon bintang */
   --panel-grey: #f3f4f6; /* latar panel peringkat */
 

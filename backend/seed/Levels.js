@@ -1,10 +1,12 @@
-// Data awal: 3 level, masing-masing 10 soal.
+// Data awal: 3 level, masing-masing 10 soal. Dimasukkan ke database oleh backend/scripts/seed.js.
+// Bentuk datanya mengikuti backend/models/Level.js dan backend/models/Problem.js.
 // Aturan menulis soal:
 // - key kartu berurutan c1, c2, c3, ...
 // - setiap jawaban di `answers` adalah urutan key kartu, panjangnya sama dengan slotCount
 // - kalau ada lebih dari satu susunan yang benar, tulis semuanya di `answers`
 // - kartu yang tidak ada di jawaban mana pun adalah pengecoh
 export default [
+  // level 1: satu langkah, tambah dan kurang
   {
     number: 1,
     title: "Penjumlahan dan Pengurangan",
@@ -12,9 +14,10 @@ export default [
     grade: 4,
     problems: [
       {
-        order: 1,
-        expression: "5 + 3",
-        slotCount: 3,
+        order: 1, // nomor soal di dalam level
+        expression: "5 + 3", // operasi yang harus dibuat soal ceritanya
+        slotCount: 3, // jumlah kartu yang harus dipilih siswa
+        // type: existence = keberadaan, relation = hubungan/perubahan, question = pertanyaan
         cards: [
           { key: "c1", type: "existence", text: "Rina punya 5 apel." },
           {
@@ -31,7 +34,7 @@ export default [
             text: "Berapa apel yang dimakan Rina?",
           },
         ],
-        answers: [["c1", "c2", "c3"]],
+        answers: [["c1", "c2", "c3"]], // kunci jawaban; c4, c5, c6 adalah pengecoh
       },
       {
         order: 2,
@@ -276,6 +279,7 @@ export default [
       },
     ],
   },
+  // level 2: satu langkah, kali dan bagi
   {
     number: 2,
     title: "Perkalian dan Pembagian",
@@ -535,6 +539,7 @@ export default [
       },
     ],
   },
+  // level 3: dua langkah, operasi campuran
   {
     number: 3,
     title: "Soal Dua Langkah",

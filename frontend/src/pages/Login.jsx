@@ -1,36 +1,41 @@
-// untuk menyimpan isi input,pesan error, dan status loading
+// HALAMAN MASUK (/login)
+// untuk menyimpan isi input, pesan error, dan status loading
 import { useState } from "react";
 
-// link = pindah halaman tanpa reload
+// Link = pindah halaman tanpa reload, Navigate = pindahkan halaman otomatis
 import { Link, Navigate } from "react-router-dom";
 
-// useAuth() memeberi fungsi login()
+// useAuth() memberi fungsi login(), homePath() memberi alamat beranda sesuai peran
 // dari frontend/src/AuthContext.jsx
 import { homePath, useAuth } from "../AuthContext";
 
 // kerangka halaman dan komponen input dari
-// frontend/src/component/AuthLayout.jsx
+// frontend/src/components/AuthLayout.jsx
 import AuthLayout, { Field, PasswordField } from "../components/AuthLayout";
 
-// ikon user untuk field username
+// ikon user untuk field username, dari frontend/src/assets/icon-user.svg
 import iconUser from "../assets/icon-user.svg";
 
-// icon Alert untuk pesan error
+// ikon alert untuk pesan error, dari frontend/src/assets/icon-alert.svg
 import iconAlert from "../assets/icon-alert.svg";
 
 
+// halaman Masuk: form username dan password, untuk siswa dan guru
 export default function Login(){
-    // fungsi login dari frontend/src/AuthContext.jsx
+    // fungsi login dan data user dari frontend/src/AuthContext.jsx
     const { login, user, loading } = useAuth();
 
     // isi input username
     const [username, setUsername] = useState("");
+    // isi input password
     const [password, setPassword] = useState("");
     
     // pesan error dibawah field
     const [error, setError] = useState("");
+    // true = tombol nonaktif dan bertuliskan "Memproses..."
     const [busy, setBusy] = useState(false);
 
+    // dipanggil saat form dikirim (tombol Masuk ditekan atau Enter)
     async function handleSubmit(e) {
         // cegah browser me-reload halaman, perilaku bawaan form
         e.preventDefault();
@@ -39,7 +44,7 @@ export default function Login(){
         // tandai sedang memproses
         setBusy(true);
         
-        // [BACKEND] kirim ke POST /api/auth/login (backend/routes/auth.js)
+        // kirim ke POST /api/auth/login (backend/routes/auth.js)
         try {
           // setelah berhasil, user terisi dan pengecekan di bawah memindahkan halaman
           await login(username, password);
@@ -62,6 +67,7 @@ export default function Login(){
     }
 
     return (
+        // kerangka halaman dengan judul "Masuk"
         <AuthLayout title="Masuk">
           {/* onSubmit menjalankan handleSubmit saat form dikirim */}
             <form className="auth-form" onSubmit={handleSubmit}>

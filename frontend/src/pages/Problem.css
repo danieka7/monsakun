@@ -1,9 +1,9 @@
 /* css halaman soal, dipakai frontend/src/pages/Problem.jsx
    header (tombol kembali, judul, progress) memakai class dari Level.css */
 
-/* latar mint berpola, panel putih mulai 80px dari atas */
+/* latar mint berpola, panel putih mulai 30px dari atas */
 .story-page {
-    height: 100dvh;
+    height: 100dvh; /* setinggi layar */
     padding-top: 30px;
     background: var(--mint) url("../assets/texturebackground-pattern.svg") center / cover;
 }
@@ -16,7 +16,7 @@
     gap: 30px;
     padding: 40px 56px;
     background: #fff;
-    border-radius: 60px 60px 0 0;
+    border-radius: 60px 60px 0 0; /* hanya pojok atas yang bulat */
 }
 
 /* isi tengah dua kolom. bagian ini yang di-scroll kalau tidak muat,
@@ -26,7 +26,7 @@
     min-height: 0;
     overflow-y: auto;
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); /* kolom kiri dua kali lebar kolom kanan */
     gap: 48px;
     align-items: start;
     /* ruang untuk garis fokus supaya tidak terpotong */
@@ -46,11 +46,13 @@
     background: var(--yellow);
 }
 
+/* judul tugas */
 .story-task h2 {
     font-family: var(--heading-font);
     font-size: 24px;
 }
 
+/* keterangan jumlah kartu */
 .story-task p {
     margin-top: 8px;
     font-size: 18px;
@@ -80,6 +82,7 @@
     margin-top: 0;
 }
 
+/* petunjuk abu-abu di bawah judul */
 .story-hint {
     margin-top: 8px;
     font-size: 18px;
@@ -93,9 +96,10 @@
     gap: 16px;
     margin-top: 24px;
     padding: 0;
-    list-style: none;
+    list-style: none; /* nomor bawaan <ol> diganti lingkaran .story-slot-number */
 }
 
+/* satu baris: nomor + slot */
 .story-slot-row {
     display: flex;
     align-items: center;
@@ -196,10 +200,12 @@
     background: var(--panel-grey);
 }
 
+/* jawaban benar */
 .story-bar.correct {
     background: var(--mint);
 }
 
+/* jawaban salah */
 .story-bar.wrong {
     background: var(--orange);
 }
@@ -208,7 +214,7 @@
 .story-bar-actions {
     display: flex;
     gap: 16px;
-    margin-left: auto;
+    margin-left: auto; /* dorong ke kanan */
 }
 
 /* lingkaran putih berisi centang / silang */
@@ -224,6 +230,7 @@
     font-weight: 600;
 }
 
+/* tanda silang merah saat jawaban salah */
 .story-bar.wrong .story-bar-icon {
     color: var(--red);
 }
@@ -233,11 +240,13 @@
     flex: 1;
 }
 
+/* judul hasil, contoh "Hebat! Soal ceritamu benar" */
 .story-bar-text strong {
     font-family: var(--heading-font);
     font-size: 22px;
 }
 
+/* keterangan di bawah judul hasil */
 .story-bar-text p {
     font-size: 18px;
 }
@@ -256,11 +265,13 @@
     cursor: pointer;
 }
 
+/* tombol utama "Periksa jawaban" */
 .story-button.primary {
     border-color: var(--mint);
     background: var(--mint);
 }
 
+/* tombol hijau gelap di bar hasil, --dark-green dari frontend/src/index.css */
 .story-button.dark {
     border-color: var(--dark-green);
     background: var(--dark-green);

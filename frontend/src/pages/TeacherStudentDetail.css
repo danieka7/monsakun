@@ -1,3 +1,6 @@
+/* GAYA HALAMAN DETAIL SISWA, diimport di frontend/src/pages/TeacherStudentDetail.jsx */
+/* variabel seperti var(--red) dari frontend/src/index.css */
+
 /* nama siswa merah; ukuran dan font dari .detail-heading h1 (Level.css) */
 .student-name {
     color: var(--red);

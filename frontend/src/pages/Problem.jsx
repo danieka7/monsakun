@@ -1,7 +1,9 @@
+// HALAMAN MENGERJAKAN SOAL (/problems/:problemId): susun kartu lalu periksa jawaban
 import { useEffect, useState } from "react";
+// useParams = membaca :problemId dari alamat
 import { Link, Navigate, useParams } from "react-router-dom";
 
-// header (tombol kembali, judul, progress) memakai class dari Level.css
+// header (tombol kembali, judul, progress) memakai class dari Level.css, sisanya dari Problem.css
 import "./Level.css";
 import "./Problem.css";
 
@@ -23,20 +25,26 @@ function Frame({ children }) {
 // halaman soal. key={problemId} membuat semua state kembali kosong
 // saat pindah ke soal lain lewat "Soal berikutnya" / "Soal sebelumnya"
 export default function ProblemPage() {
+    // id soal dari alamat /problems/:problemId (frontend/src/App.jsx)
     const { problemId } = useParams();
     return <Problem key={problemId} problemId={problemId} />;
 }
 
 // isi halaman satu soal
 function Problem({ problemId }) {
+    // data siswa yang login
     const { user, loading } = useAuth();
+    // isi soal dari backend, null = belum datang
     const [problem, setProblem] = useState(null);
+    // { level, problems } dari backend, null = belum datang
     const [levelData, setLevelData] = useState(null);
+    // pesan error dari backend
     const [error, setError] = useState("");
     // key kartu yang sudah dipilih, urut dari slot 1
     const [selected, setSelected] = useState([]);
     // balasan POST /api/attempts, null kalau belum diperiksa
     const [result, setResult] = useState(null);
+    // true = jawaban sedang diperiksa, tombol nonaktif
     const [checking, setChecking] = useState(false);
 
   // ambil soal dari GET /api/problems/:problemId, lalu daftar soal levelnya
@@ -46,6 +54,7 @@ function Problem({ problemId }) {
         if (!user) {
             return;
         }
+        // soal diambil dulu karena levelId-nya dibutuhkan request kedua
         async function load() {
             const p = await api(`/problems/${problemId}`);
             const data = await api(`/levels/${p.levelId}/problems`);
@@ -72,13 +81,17 @@ function Problem({ problemId }) {
         );
     }
 
+    // posisi soal ini di daftar, untuk mencari soal sebelum dan sesudahnya
     const { level, problems } = levelData;
     const index = problems.findIndex((p) => p.id === problem.id);
+    // undefined kalau ini soal pertama (prev) atau soal terakhir (next)
     const prev = problems[index - 1];
     const next = problems[index + 1];
     // setelah diperiksa, pakai angka terbaru dari POST /api/attempts
     const solvedCount = result ? result.solvedCount : level.solvedCount;
+    // level tanpa soal dianggap 0%, supaya tidak membagi nol
     const percent = level.total ? (solvedCount / level.total) * 100 : 0;
+    // true = semua slot sudah terisi
     const full = selected.length === problem.slotCount;
     // jawaban benar mengunci slot dan kartu supaya tidak diubah lagi
     const locked = result?.isCorrect === true;
@@ -98,6 +111,7 @@ function Problem({ problemId }) {
         if (locked || full) {
             return;
         }
+        // hasil pemeriksaan lama dihapus karena susunannya berubah
         setSelected([...selected, key]);
         setResult(null);
     }
@@ -122,6 +136,7 @@ function Problem({ problemId }) {
         setChecking(true);
         setError("");
         try {
+        // backend/routes/student.js membalas { isCorrect, solvedCount, total, levelCompleted }
         const res = await api("/attempts", {
             method: "POST",
             body: { problemId: problem.id, selectedCards: selected },
@@ -136,6 +151,7 @@ function Problem({ problemId }) {
 
     // isi bar bawah: hasil benar, hasil salah, atau tombol biasa
     let bar;
+    // jawaban benar: bar hijau
     if (result?.isCorrect) {
         bar = (
         <div className="story-bar correct">
@@ -150,6 +166,7 @@ function Problem({ problemId }) {
                     : "Ayo lanjut ke soal berikutnya."}
                 </p>
             </div>
+            {/* ke soal berikutnya, atau kembali ke level kalau ini soal terakhir */}
             {next ? (
                 <Link to={`/problems/${next.id}`} className="story-button dark">
                     Soal berikutnya ›
@@ -162,6 +179,7 @@ function Problem({ problemId }) {
         </div>
         );
     } else if (result) {
+        // jawaban salah: bar oranye dengan tombol mulai lagi
         bar = (
         <div className="story-bar wrong">
             <span className="story-bar-icon" aria-hidden="true">
@@ -177,6 +195,7 @@ function Problem({ problemId }) {
         </div>
         );
     } else {
+        // belum diperiksa: tombol soal sebelumnya, ulangi, dan periksa
         bar = (
         <div className="story-bar">
             {/* soal pertama tidak punya soal sebelumnya */}
@@ -186,6 +205,7 @@ function Problem({ problemId }) {
                 </Link>
             )}
             <div className="story-bar-actions">
+                {/* kosongkan slot, nonaktif kalau belum ada kartu */}
                 <button
                     type="button"
                     className="story-button"
@@ -210,6 +230,7 @@ function Problem({ problemId }) {
 
     return (
         <Frame>
+            {/* baris atas: tombol kembali, judul, progress (gaya dari Level.css) */}
             <header className="detail-header">
                 <Link
                     to={`/levels/${level.id}`}
@@ -224,6 +245,7 @@ function Problem({ problemId }) {
                     <p>Soal {problem.order} dari {level.total}</p>
                 </div>
 
+                {/* progress level, bertambah setelah jawaban benar */}
                 <div className="detail-progress">
                     <div
                         className="detail-track"
@@ -239,9 +261,11 @@ function Problem({ problemId }) {
                 </div>
             </header>
 
+            {/* isi tengah dua kolom */}
             <div className="story-body">
                 {/* kolom kiri: tugas + slot jawaban */}
                 <section>
+                    {/* kotak kuning: tugas dan operasi hitungnya */}
                     <div className="story-task">
                         <div>
                             <h2>Susun kartu menjadi soal cerita untuk:</h2>
@@ -250,16 +274,19 @@ function Problem({ problemId }) {
                         <span className="story-expression">{problem.expression}</span>
                     </div>
 
+                    {/* judul dan petunjuk slot */}
                     <h2 className="story-title">Soal ceritamu</h2>
                     <p className="story-hint">
                         Klik kartu di kanan untuk mengisi kotak berikutnya. Klik kartu di
                         kotak untuk mengembalikannya.
                     </p>
 
+                    {/* slot jawaban bernomor */}
                     <ol className="story-slots">
                         {slots.map((key, i) => (
                             <li key={i} className="story-slot-row">
                                 <span className="story-slot-number">{i + 1}</span>
+                                {/* terisi: tombol untuk mengembalikan kartu, kosong: kotak putus-putus */}
                                 {key ? (
                                     <button
                                         type="button"
@@ -279,11 +306,13 @@ function Problem({ problemId }) {
 
                 {/* kolom kanan: semua kartu, termasuk pengecoh */}
                 <section>
+                    {/* judul dan jumlah kartu pengecoh */}
                     <h2 className="story-title first">Pilih kartu kalimat</h2>
                     <p className="story-hint">
                         Ada {problem.cards.length - problem.slotCount} kartu pengecoh. Pilih
                         dengan teliti!
                     </p>
+                    {/* klik kartu untuk mengisi slot; kartu yang sudah dipakai nonaktif */}
                     <div className="story-cards">
                         {problem.cards.map((card) => (
                             <button
@@ -300,9 +329,10 @@ function Problem({ problemId }) {
                 </section>
             </div>
 
+            {/* pesan error dari backend */}
             {error && (<p role="alert" className="story-error">{error}</p>)}
 
-            {/* role="status": pembaca layar membacakan hasil pemeriksaan */}
+            {/* bar bawah dari variabel bar di atas. role="status": pembaca layar membacakan hasil pemeriksaan */}
             <footer role="status">{bar}</footer>
         </Frame>
     );

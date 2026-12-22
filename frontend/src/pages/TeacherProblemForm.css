@@ -1,3 +1,6 @@
+/* GAYA FORM BUAT DAN UBAH SOAL, diimport di frontend/src/pages/TeacherProblemForm.jsx */
+/* variabel seperti var(--red) dari frontend/src/index.css */
+
 /* seluruh form di-scroll, karena .student-main overflow: hidden (StudentLayout.css) */
 .problem-form {
     flex: 1;
@@ -27,6 +30,7 @@
     gap: 16px;
 }
 
+/* tulisan label di atas kotak isian */
 .problem-form label {
     display: flex;
     flex-direction: column;
@@ -34,6 +38,7 @@
     font-size: 16px;
 }
 
+/* field instruksi selebar kolom */
 .form-wide {
     margin-top: 16px;
 }
@@ -56,23 +61,27 @@
     border-color: var(--red);
 }
 
+/* penanda fokus saat pindah dengan tombol tab */
 .problem-form button:focus-visible {
     outline: 3px solid var(--text);
     outline-offset: 2px;
 }
 
+/* judul "Kartu kalimat" dan "Kunci jawaban" */
 .form-title {
     margin-top: 28px;
     font-family: var(--heading-font);
     font-size: 26px;
 }
 
+/* petunjuk abu-abu */
 .form-hint {
     margin: 4px 0 14px;
     font-size: 15px;
     color: #555;
 }
 
+/* daftar kartu disusun vertikal */
 .card-list {
     display: flex;
     flex-direction: column;
@@ -91,11 +100,12 @@
     border-radius: 20px;
 }
 
+/* teks kartu mengisi sisa ruang */
 .card-row input {
     flex: 1;
 }
 
-/* lingkaran K1, K2, ...; hijau = dipakai di jawaban, oranye = pengecoh */
+/* lingkaran K1, K2, ...; hijau = dipakai di jawaban, oranye = pengecoh (.mint dan .orange dari Home.css) */
 .card-label {
     flex-shrink: 0;
     display: grid;
@@ -119,6 +129,7 @@
     cursor: pointer;
 }
 
+/* latar abu-abu saat mouse di atas tombol */
 .icon-button:hover {
     background: var(--panel-grey);
 }
@@ -144,12 +155,14 @@
     background: var(--panel-grey);
 }
 
+/* judul alternatif di kiri, tombol hapus di kanan */
 .answer-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
+/* tulisan "Alternatif 1" */
 .answer-head h3 {
     font-family: var(--heading-font);
     font-size: 22px;
@@ -172,6 +185,7 @@
     gap: 6px;
 }
 
+/* satu kartu kecil K1, K2, ... di kunci jawaban */
 .chip {
     padding: 8px 16px;
     border: 2px solid var(--mint);
@@ -182,6 +196,7 @@
     cursor: pointer;
 }
 
+/* kartu yang masih bisa dipilih */
 .chip.outline {
     border-color: var(--field-border);
     font-size: 14px;

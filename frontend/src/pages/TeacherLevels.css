@@ -1,3 +1,7 @@
+/* GAYA HALAMAN KELOLA LEVEL, diimport di frontend/src/pages/TeacherLevels.jsx */
+/* .page-*, .pill, .manage-actions, dan .form-error dipakai juga oleh TeacherProblems.jsx dan TeacherProblemForm.jsx; .page-* juga oleh TeacherStudents.jsx */
+/* variabel seperti var(--red) dari frontend/src/index.css */
+
 /* judul halaman di kiri, tombol di kanan */
 .page-header {
     display: flex;
@@ -6,19 +10,21 @@
     gap: 24px;
 }
 
+/* judul halaman */
 .page-title {
     font-family: var(--heading-font);
     font-size: 40px;
     color: var(--red);
 }
 
+/* keterangan di bawah judul */
 .page-header p {
     margin-top: 4px;
     font-size: 18px;
     color: #555;
 }
 
-/* tombol bulat, link maupun button */
+/* tombol bulat, link maupun button. warna .mint dari frontend/src/pages/Home.css */
 .pill {
     display: inline-block;
     padding: 12px 28px;
@@ -31,16 +37,19 @@
     cursor: pointer;
 }
 
+/* tombol putih bergaris */
 .pill.outline {
     background: #fff;
     border-color: var(--field-border);
 }
 
+/* penanda fokus saat pindah dengan tombol tab */
 .pill:focus-visible {
     outline: 3px solid var(--text);
     outline-offset: 3px;
 }
 
+/* tombol nonaktif saat memproses */
 .pill:disabled {
     opacity: 0.6;
     cursor: default;
@@ -50,7 +59,7 @@
    grid ini yang di-scroll, karena .student-main overflow: hidden (StudentLayout.css) */
 .manage-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); /* kolom sebanyak yang muat, tiap kolom minimal 320px */
     gap: 24px;
     align-content: start;
     flex: 1;
@@ -68,11 +77,13 @@
     background: var(--panel-grey);
 }
 
+/* judul level atau judul form */
 .manage-card h2 {
     font-family: var(--heading-font);
     font-size: 28px;
 }
 
+/* keterangan level */
 .manage-card p {
     margin-top: 6px;
     color: #555;
@@ -92,6 +103,7 @@
     height: 10px;
 }
 
+/* baris tombol di bawah kartu dan form */
 .manage-actions {
     display: flex;
     flex-wrap: wrap;
@@ -106,6 +118,7 @@
     gap: 14px;
 }
 
+/* label di atas kotak isian */
 .level-form label {
     display: flex;
     flex-direction: column;
@@ -113,6 +126,7 @@
     font-size: 16px;
 }
 
+/* kotak isian */
 .level-form input,
 .level-form select {
     padding: 12px 16px;
@@ -129,6 +143,7 @@
     border-color: var(--red);
 }
 
+/* pesan error merah */
 .form-error {
     color: var(--red);
 }

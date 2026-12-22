@@ -1,3 +1,4 @@
+// Menyimpan data login dan menyediakan fungsi login, daftar, dan keluar untuk semua halaman
 import { createContext, useContext, useEffect, useState } from "react";
 // fungsi pemanggil backend, dari frontend/src/api.js
 import { api } from "./api";
@@ -7,13 +8,13 @@ const AuthContext = createContext(null);
 
 // pembungkus aplikasi yang menyimpan siapa yang sedang login
 
-// saat halaman dibuka atau direfresh, token di localStorage(frontend/api.js) dicek ke (auth/me)
+// saat halaman dibuka atau direfresh, token di localStorage dicek ke GET /api/auth/me
 // supaya pengguna tidak perlu login ulang
 export function AuthProvider({ children }){
-    // data user dari bakcend
+    // data user dari backend
     // bentuk data dari fungsi publicUser() di backend/routes/auth.js
     const [user, setUser] = useState(null);
-    // true selama token masih dicek, supaya halaman tidak semepat melempar ke /login
+    // true selama token masih dicek, supaya halaman tidak sempat melempar ke /login
     const [loading, setLoading] = useState(true);
 
     // jalan sekali saat aplikasi pertama dibuka
@@ -35,7 +36,7 @@ export function AuthProvider({ children }){
     }, []);
     // -- LOGIN
     // login dengan username dan password
-    // mengembalikan datauser supaya halaman login bisa redirect sesuai role
+    // mengembalikan data user; perpindahan halaman diatur di frontend/src/pages/Login.jsx
     // kalau gagal, melempar error dengan pesan dari backend
     async function login(username, password){
         // POST /api/auth/login, endpoint nya di backend/routes/auth.js
@@ -51,7 +52,7 @@ export function AuthProvider({ children }){
     
     // -- DAFTAR AKUN
     // daftar akun siswa baru, lalu langsung dianggap login.
-    // form berisi { name, username, password, className }; kelas selalu 4, diisi oleh backend,
+    // form berisi { name, username, password, className, grade } dari frontend/src/pages/Register.jsx (grade selalu 4),
     // sesuai yang dibaca POST /api/auth/register di backend/routes/auth.js
     async function register(form){
         const data = await api("/auth/register", {
@@ -74,17 +75,20 @@ export function AuthProvider({ children }){
     }
     
     return(
+        // isi value bisa dibaca semua komponen di dalam AuthProvider lewat useAuth()
         <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+        {/* children = komponen App, dikirim dari frontend/src/main.jsx */}
         {children}    
         </AuthContext.Provider>
     );
 }
 
+// cara singkat membaca data login dari komponen lain, contoh: const { user } = useAuth()
 export function useAuth(){
     return useContext(AuthContext)
 }
 
-// alamat beranda tiap peran, dipakai oleh login, register/daftar, dan components/RoleRoute.jsx
+// alamat beranda tiap peran, dipakai oleh Login.jsx, Register.jsx, dan components/RoleRoute.jsx
 export function homePath(role){
     return role === "teacher" ? "/teacher" : "/home";
 }

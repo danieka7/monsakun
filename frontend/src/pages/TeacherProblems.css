@@ -1,3 +1,7 @@
+/* GAYA HALAMAN KELOLA SOAL, diimport di frontend/src/pages/TeacherProblems.jsx */
+/* .breadcrumb dipakai juga oleh TeacherProblemForm.jsx; .manage-table* dan .table-big juga oleh TeacherStudents.jsx */
+/* variabel seperti var(--panel-grey) dari frontend/src/index.css */
+
 /* jalur halaman: Kelola level › Level 1 · Penjumlahan */
 .breadcrumb {
     margin-bottom: 8px;
@@ -5,6 +9,7 @@
     color: #555;
 }
 
+/* link mengikuti warna abu-abu teksnya */
 .breadcrumb a {
     color: inherit;
 }
@@ -14,7 +19,7 @@
 .manage-table-wrap {
     flex: 1;
     min-height: 0;
-    overflow: auto;
+    overflow: auto; /* bisa di-scroll ke bawah dan ke samping */
     margin-top: 28px;
     padding: 8px 16px;
     border-radius: 30px;
@@ -24,10 +29,11 @@
 /* tiap baris tampil seperti kartu putih, dengan jarak antar baris */
 .manage-table {
     width: 100%;
-    border-collapse: separate;
+    border-collapse: separate; /* border-spacing hanya berlaku kalau separate */
     border-spacing: 0 8px;
 }
 
+/* judul kolom */
 .manage-table th {
     padding: 8px 16px;
     text-align: left;
@@ -36,6 +42,7 @@
     color: #555;
 }
 
+/* sel isi */
 .manage-table td {
     padding: 14px 16px;
     background: #fff;
@@ -47,6 +54,7 @@
     border-radius: 16px 0 0 16px;
 }
 
+/* sel terakhir: bulat di sisi kanan */
 .manage-table td:last-child {
     border-radius: 0 16px 16px 0;
 }
@@ -55,9 +63,10 @@
 .table-big {
     font-family: var(--heading-font);
     font-size: 22px;
-    white-space: nowrap;
+    white-space: nowrap; /* tidak turun ke baris baru */
 }
 
+/* tombol aksi berjajar ke samping */
 .table-actions {
     display: flex;
     gap: 8px;
