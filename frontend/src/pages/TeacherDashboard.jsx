@@ -125,11 +125,11 @@ function DashboardBody({ summary, levels, students }) {
 
             <div className="dash-columns">
                 <section>
-                    <h2 className="dash-title">Level &amp; soal</h2>
+                    <h2 className="dash-title">Level & Soal</h2>
                     {levels.length === 0 && <p>Belum ada level.</p>}
                     <div className="dash-list">
                         {levels.map((level, i) => (
-                            <LevelRow key={level.id} level={level} color={colors[i % colors.length]} />
+                            <LevelRow key={level.id} level={level} color={[colors[i % colors.length]]} />
                         ))}
                     </div>
                 </section>

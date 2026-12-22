@@ -21,6 +21,9 @@
 /* logo sidebar */
 .student-logo {
     width: 200px;
+    padding: 20px;
+    background: white;
+    border-radius: 36px;
 }
 
 /* daftar menu sidebar */

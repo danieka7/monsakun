@@ -102,12 +102,6 @@ export default function TeacherStudentDetail() {
                         value={`${correctPercent}%`}
                         note={`${correct} dari ${attempts.length} percobaan terakhir`}
                     />
-                    <StatCard
-                        color="yellow"
-                        label="Terakhir aktif"
-                        value={last ? new Date(last.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) : "-"}
-                        note={last ? formatTime(last.createdAt) : "Belum pernah mencoba"}
-                    />
                 </div>
 
                 <div className="dash-columns">

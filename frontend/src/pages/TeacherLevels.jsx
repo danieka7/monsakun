@@ -60,7 +60,7 @@ function LevelForm({ level, onSaved, onCancel }) {
         number: level?.number ?? "",
         title: level?.title ?? "",
         description: level?.description ?? "",
-        grade: level?.grade ?? 4,
+        grade: 4,
     });
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
@@ -82,7 +82,7 @@ function LevelForm({ level, onSaved, onCancel }) {
         setError("");
         setBusy(true);
         // isi input selalu teks, backend butuh angka untuk number dan grade
-        const body = { ...form, number: Number(form.number), grade: Number(form.grade) };
+        const body = { ...form, number: Number(form.number) };
         try {
             await api(level ? `/teacher/levels/${level.id}` : "/teacher/levels", {
                 method: level ? "PUT" : "POST",
@@ -110,14 +110,6 @@ function LevelForm({ level, onSaved, onCancel }) {
             <label>
                 Deskripsi (opsional)
                 <input value={form.description} onChange={update("description")} />
-            </label>
-            <label>
-                Kelas
-                <select value={form.grade} onChange={update("grade")}>
-                    <option value={4}>Kelas 4</option>
-                    <option value={5}>Kelas 5</option>
-                    <option value={6}>Kelas 6</option>
-                </select>
             </label>
 
             {error && <p className="form-error" role="alert">{error}</p>}

@@ -53,21 +53,19 @@ function LevelCard({ level, color, symbol }) {
             
             {/* kalau level terbuka, tampilkan progress */}
             {level.unlocked ? (
-                <>
-                    <div className="level-progress">
-                        <div
-                            className="progress-track"
-                            role="progressbar"
-                            aria-label={`Progres ${level.title}`}
-                            aria-valuemin={0}
-                            aria-valuemax={level.total}
-                            aria-valuenow={level.solvedCount}
-                        >
-                            <div className="progress-fill" style={{width: `${percent}%` }}/>
-                        </div>
-                        <span>{level.solvedCount}/{level.total}</span>
+                <div className="level-progress">
+                    <div
+                        className="progress-track"
+                        role="progressbar"
+                        aria-label={`Progres ${level.title}`}
+                        aria-valuemin={0}
+                        aria-valuemax={level.total}
+                        aria-valuenow={level.solvedCount}
+                    >
+                        <div className="progress-fill" style={{width: `${percent}%` }}/>
                     </div>
-                </>
+                    <span>{level.solvedCount}/{level.total}</span>
+                </div>
             ) 
             // kalau level belum terbuka, menampilkan ikon gembok
             : (

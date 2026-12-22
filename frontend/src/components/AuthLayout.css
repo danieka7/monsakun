@@ -9,7 +9,8 @@
   place-items: center;
   padding: 24px; /* jarak kartu dari tepi layar */
   /* warna mint + gambar pola, dari frontend/src/assets/texturebackground-pattern.svg */
-  background: var(--mint) url("../assets/texturebackground-pattern.svg") center / cover;
+  background: var(--mint) url("../assets/texturebackground-pattern.svg")
+    center / cover;
 }
 
 /* kartu putih dua kolom */
