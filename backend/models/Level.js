@@ -6,7 +6,7 @@ const levelSchema = new mongoose.Schema({
   number: { type: Number, required: true, unique: true, min: 1 },
   title: { type: String, required: true, trim: true }, // contoh "Penjumlahan"
   description: String,
-  grade: { type: Number, enum: [4, 5, 6] }, // kelas sasaran
+  grade: { type: Number, enum: 4 }, // kelas sasaran
 });
 
 export default mongoose.model("Level", levelSchema);

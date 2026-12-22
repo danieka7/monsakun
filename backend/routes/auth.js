@@ -50,7 +50,7 @@ router.post("/register", async (req, res) => {
   if (password.length < 6) {
     return res.status(400).json({ message: "Password minimal 6 karakter" });
   }
-  if (![4, 5, 6].includes(Number(grade))) {
+  if (![4].includes(Number(grade))) {
     return res.status(400).json({ message: "Kelas harus 4, 5, atau 6" });
   }
 
