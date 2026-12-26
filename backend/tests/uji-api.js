@@ -1,19 +1,31 @@
-// Uji kotak hitam API Monsakun untuk skenario TC-API-01 sampai TC-API-11 (Tabel 7).
+// Uji kotak hitam API Monsakun untuk skenario TC-API-01 sampai TC-API-11 (Table 8 di artikel).
 // Simpan sebagai backend/tests/uji-api.js, lalu jalankan dari folder backend saat server uji sudah hidup:
 //   node --env-file=.env.test tests/uji-api.js
 // PENTING: pakai database uji terpisah. Skrip ini membuat akun siswa dan percobaan baru,
 // dan TC-API-09 benar-benar mengirim permintaan hapus soal.
 import { mkdir, writeFile } from "node:fs/promises";
+import { execSync } from "node:child_process"; // membaca commit yang sedang diuji
 
 // ---------- Konfigurasi, dibaca dari .env.test ----------
 const { GURU_USERNAME, GURU_PASSWORD, PORT = "3000" } = process.env;
 const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}`;
+const JUMLAH_SISWA_TAMBAHAN = 22; // ditambah siswa A dan B menjadi 24, supaya batas 20 baris pada ranking ikut teruji
 const FOLDER_HASIL = new URL("./hasil/", import.meta.url); // backend/tests/hasil/
 
 if (!GURU_USERNAME || !GURU_PASSWORD) {
   console.error("Isi GURU_USERNAME dan GURU_PASSWORD di .env.test");
   process.exit(1);
 }
+
+// Versi yang diuji, disimpan di log supaya hasil bisa ditelusuri.
+const bacaCommit = () => {
+  try {
+    return execSync("git rev-parse --short HEAD", { encoding: "utf8" }).trim();
+  } catch {
+    return "tidak diketahui"; // folder bukan repositori git
+  }
+};
+const versi = { commit: bacaCommit(), node: process.version };
 
 // ---------- Pencatat hasil ----------
 const hasilUji = []; // satu elemen untuk satu skenario
@@ -98,7 +110,7 @@ wajib(loginGuru.status === 200, `login guru menghasilkan HTTP ${loginGuru.status
 wajib(loginGuru.data.user.role === "teacher", "akun GURU_USERNAME bukan guru");
 const guru = loginGuru.data;
 
-// Siswa B: pembanding untuk TC-API-03 (korban pemalsuan userId) dan TC-API-11 (kelas lain).
+// Siswa B: pembanding untuk TC-API-11 (kelas lain).
 const daftarB = await kirim("POST", "/api/auth/register", { body: akunSiswa("B", KELAS_B) });
 wajib(daftarB.status === 201, `pendaftaran siswa B menghasilkan HTTP ${daftarB.status}`);
 const siswaB = daftarB.data;
@@ -128,12 +140,26 @@ wajib(
   "susunan salah ternyata terdaftar sebagai jawaban valid",
 );
 
+let progresA; // jumlah soal benar siswa A setelah TC-API-06
 let siswaA; // diisi oleh TC-API-01, dipakai skenario berikutnya
 // Riwayat percobaan satu siswa menurut server (terbaru dulu), dibaca lewat akun guru.
 const riwayat = async (idSiswa) =>
   (await kirim("GET", `/api/teacher/students/${idSiswa}/attempts`, { token: guru.token })).data;
 
-// ---------- Skenario Tabel 7 ----------
+// Riwayat akun mana pun, lengkap dengan status HTTP (dipakai untuk memeriksa userId palsu).
+const responsRiwayat = (id) =>
+  kirim("GET", `/api/teacher/students/${id}/attempts`, { token: guru.token });
+// Satu soal terbit di level 2 beserta kuncinya, untuk menguji level terkunci pada TC-API-10.
+const [ringkasLevel2] = (
+  await kirim("GET", `/api/teacher/levels/${level2.id}/problems`, { token: guru.token })
+).data.filter((s) => s.published);
+const soalLevel2 = (
+  await kirim("GET", `/api/teacher/problems/${ringkasLevel2.id}`, { token: guru.token })
+).data;
+// Membandingkan dua himpunan nama field tanpa memedulikan urutan.
+const samaPersis = (a, b) => [...a].sort().join() === [...b].sort().join();
+
+// ---------- Skenario Table 8 ----------
 await skenario("TC-API-01", "Pendaftaran dan login siswa kelas IV", async () => {
   const akun = akunSiswa("A", KELAS_A);
   const daftar = await kirim("POST", "/api/auth/register", { body: akun });
@@ -150,51 +176,55 @@ await skenario("TC-API-01", "Pendaftaran dan login siswa kelas IV", async () => 
       profil.status === 200 &&
       profil.data.user.username === akun.username &&
       profil.data.user.role === "student",
-    aktual: `Pendaftaran HTTP ${daftar.status}; login HTTP ${login.status}; profil dengan token HTTP ${profil.status}.`,
+    aktual: `Pendaftaran HTTP ${daftar.status} (peran ${daftar.data.user.role}, kelas ${daftar.data.user.className}); login HTTP ${login.status} dengan token; profil dengan token HTTP ${profil.status}.`,
   };
 });
 
 await skenario("TC-API-02", "Token siswa mengakses endpoint guru", async () => {
   const r = await kirim("GET", "/api/teacher/students", { token: siswaA.token });
-  return { lulus: r.status === 403, aktual: `HTTP ${r.status}.` };
+  return { lulus: r.status === 403, aktual: `HTTP ${r.status}, pesan "${r.data.message}".` };
 });
 
 await skenario("TC-API-03", "userId dan isCorrect palsu pada attempt", async () => {
-  // Siswa A mengirim jawaban SALAH, tetapi mengaku benar dan mengaku sebagai siswa B.
+  // Siswa A mengirim jawaban SALAH, tetapi mengaku benar dan memakai userId akun guru.
   const r = await kirim("POST", "/api/attempts", {
     token: siswaA.token,
     body: {
       problemId: soalUtama.id,
       selectedCards: susunanSalah,
-      userId: siswaB.user.id,
+      userId: guru.user.id,
       isCorrect: true,
     },
   });
   const milikA = await riwayat(siswaA.user.id);
-  const milikB = await riwayat(siswaB.user.id);
+  const milikPalsu = await responsRiwayat(guru.user.id); // akun guru tidak punya riwayat siswa
   return {
     lulus:
       r.status === 201 &&
       r.data.isCorrect === false &&
       milikA.length === 1 &&
       milikA[0].isCorrect === false &&
-      milikB.length === 0,
-    aktual: `HTTP ${r.status}; isCorrect: ${r.data.isCorrect}; attempt tercatat pada pemilik token: ${milikA.length}, pada userId palsu: ${milikB.length}.`,
+      milikPalsu.status === 404,
+    aktual: `HTTP ${r.status}; isCorrect: ${r.data.isCorrect}; attempt pada pemilik token: ${milikA.length}; riwayat userId palsu: HTTP ${milikPalsu.status}.`,
   };
 });
 
 await skenario("TC-API-04", "ID guru diminta lewat endpoint profil siswa", async () => {
   const r = await kirim("GET", `/api/teacher/students/${guru.user.id}`, { token: guru.token });
-  return { lulus: r.status === 404, aktual: `HTTP ${r.status}.` };
+  return { lulus: r.status === 404, aktual: `HTTP ${r.status}, pesan "${r.data.message}".` };
 });
 
 await skenario("TC-API-05", "Detail soal untuk siswa tidak memuat kunci", async () => {
   const r = await kirim("GET", `/api/problems/${soalUtama.id}`, { token: siswaA.token });
-  const adaAnswers = "answers" in r.data;
-  const adaType = r.data.cards.some((kartu) => "type" in kartu);
+  const fieldSoal = Object.keys(r.data);
+  const fieldKartu = [...new Set(r.data.cards.flatMap((kartu) => Object.keys(kartu)))];
   return {
-    lulus: r.status === 200 && r.data.cards.length > 0 && !adaAnswers && !adaType,
-    aktual: `HTTP ${r.status}; ${r.data.cards.length} kartu; field answers: ${adaAnswers ? "ada" : "tidak ada"}; field type: ${adaType ? "ada" : "tidak ada"}.`,
+    lulus:
+      r.status === 200 &&
+      r.data.cards.length > 0 &&
+      !fieldSoal.includes("answers") &&
+      samaPersis(fieldKartu, ["key", "text"]), // type tidak boleh ikut terkirim
+    aktual: `HTTP ${r.status}; field soal: ${fieldSoal.join(", ")}; field kartu: ${fieldKartu.join(", ")} (${r.data.cards.length} kartu).`,
   };
 });
 
@@ -204,21 +234,34 @@ await skenario("TC-API-06", "Urutan kartu valid", async () => {
     body: { problemId: soalUtama.id, selectedCards: soalUtama.answers[0] },
   });
   const [terbaru] = await riwayat(siswaA.user.id); // bukti attempt tersimpan
+  progresA = r.data.solvedCount; // pembanding untuk TC-API-07 dan TC-API-08
   return {
-    lulus: r.status === 201 && r.data.isCorrect === true && terbaru.isCorrect === true,
-    aktual: `HTTP ${r.status}; isCorrect: ${r.data.isCorrect}; status tersimpan: ${terbaru.isCorrect}.`,
+    lulus:
+      r.status === 201 &&
+      r.data.isCorrect === true &&
+      terbaru.isCorrect === true &&
+      r.data.solvedCount === 1,
+    aktual: `HTTP ${r.status}; isCorrect: ${r.data.isCorrect}; progres ${r.data.solvedCount}/${r.data.total}; levelCompleted: ${r.data.levelCompleted}; status tersimpan: ${terbaru.isCorrect}.`,
   };
 });
 
 await skenario("TC-API-07", "Urutan kartu tidak valid", async () => {
+  // Soal berbeda dari TC-API-06, supaya progres yang tidak naik benar-benar bermakna.
+  const soalLain = soalLengkap.find((s) => s.id !== soalUtama.id && s.id !== soalAlternatif.id);
+  const salah = [...soalLain.answers[0]].reverse();
+  wajib(!soalLain.answers.some((a) => a.join() === salah.join()), "susunan salah TC-API-07 ternyata valid");
   const r = await kirim("POST", "/api/attempts", {
     token: siswaA.token,
-    body: { problemId: soalUtama.id, selectedCards: susunanSalah },
+    body: { problemId: soalLain.id, selectedCards: salah },
   });
   const [terbaru] = await riwayat(siswaA.user.id);
   return {
-    lulus: r.status === 201 && r.data.isCorrect === false && terbaru.isCorrect === false,
-    aktual: `HTTP ${r.status}; isCorrect: ${r.data.isCorrect}; status tersimpan: ${terbaru.isCorrect}.`,
+    lulus:
+      r.status === 201 &&
+      r.data.isCorrect === false &&
+      terbaru.isCorrect === false &&
+      r.data.solvedCount === progresA,
+    aktual: `HTTP ${r.status}; isCorrect: ${r.data.isCorrect}; attempt tersimpan; progres tetap ${r.data.solvedCount}/${r.data.total}.`,
   };
 });
 
@@ -230,7 +273,7 @@ await skenario("TC-API-08", "Alternatif urutan valid", async () => {
   });
   return {
     lulus: r.status === 201 && r.data.isCorrect === true,
-    aktual: `Urutan ${soalAlternatif.answers[1].join("-")}: HTTP ${r.status}; isCorrect: ${r.data.isCorrect}.`,
+    aktual: `Soal ${soalAlternatif.order} punya ${soalAlternatif.answers.length} urutan valid; urutan kedua ${soalAlternatif.answers[1].join("-")}: HTTP ${r.status}; isCorrect: ${r.data.isCorrect}; progres ${r.data.solvedCount}/${r.data.total}.`,
   };
 });
 
@@ -240,26 +283,43 @@ await skenario("TC-API-09", "Hapus soal yang punya riwayat attempt", async () =>
   const cek = await kirim("GET", `/api/teacher/problems/${soalUtama.id}`, { token: guru.token });
   return {
     lulus: hapus.status === 409 && cek.status === 200,
-    aktual: `HTTP ${hapus.status}; soal ${cek.status === 200 ? "tetap tersimpan" : "tidak ditemukan lagi"}.`,
+    aktual: `HTTP ${hapus.status}, pesan "${hapus.data?.message}"; soal ${cek.status === 200 ? "tetap tersimpan" : "tidak ditemukan lagi"}.`,
   };
 });
 
 await skenario("TC-API-10", "Akses level yang masih terkunci", async () => {
-  // Siswa A baru menyelesaikan sebagian soal level 1
-  const r = await kirim("GET", `/api/levels/${level2.id}/problems`, { token: siswaA.token });
-  return { lulus: r.status === 403, aktual: `HTTP ${r.status}.` };
+  // Siswa A baru menyelesaikan sebagian soal level 1, jadi tiga jalur ke level 2 harus ditolak.
+  const daftar = await kirim("GET", `/api/levels/${level2.id}/problems`, { token: siswaA.token });
+  const detail = await kirim("GET", `/api/problems/${soalLevel2.id}`, { token: siswaA.token });
+  const jawab = await kirim("POST", "/api/attempts", {
+    token: siswaA.token,
+    body: { problemId: soalLevel2.id, selectedCards: soalLevel2.answers[0] },
+  });
+  const status = (await kirim("GET", "/api/levels", { token: siswaA.token })).data;
+  return {
+    lulus: [daftar, detail, jawab].every((r) => r.status === 403),
+    aktual: `Daftar soal HTTP ${daftar.status}, detail soal HTTP ${detail.status}, kirim jawaban HTTP ${jawab.status} ("${daftar.data.message}"). ${status.map((l) => `Level ${l.number} ${l.unlocked ? "terbuka" : "terkunci"} (${l.solvedCount}/${l.total})`).join(", ")}.`,
+  };
 });
 
 await skenario("TC-API-11", "Pemeringkatan tanpa dan dengan filter kelas", async () => {
-  // Siswa B menjawab satu soal, supaya ada dua kelas yang bisa dibedakan filter
-  await kirim("POST", "/api/attempts", {
-    token: siswaB.token,
-    body: { problemId: soalUtama.id, selectedCards: soalUtama.answers[0] },
-  });
-  const semua = await kirim("GET", "/api/ranking", { token: siswaA.token });
-  const kelasA = await kirim("GET", `/api/ranking?className=${encodeURIComponent(KELAS_A)}`, {
-    token: siswaA.token,
-  });
+  // Siswa B dan siswa tambahan masing-masing menjawab satu soal dengan benar.
+  const pengisi = [siswaB];
+  for (let i = 1; i <= JUMLAH_SISWA_TAMBAHAN; i++) {
+    const akun = { ...akunSiswa("C", `UJI-C-${kode}`), name: `Siswa Uji C${i}`, username: `uji_c${i}_${kode}` };
+    pengisi.push((await kirim("POST", "/api/auth/register", { body: akun })).data);
+  }
+  for (const siswa of pengisi) {
+    await kirim("POST", "/api/attempts", {
+      token: siswa.token,
+      body: { problemId: soalUtama.id, selectedCards: soalUtama.answers[0] },
+    });
+  }
+  const minta = (query = "") => kirim("GET", `/api/ranking${query}`, { token: siswaA.token });
+  const semua = await minta();
+  const kelasA = await minta(`?className=${encodeURIComponent(KELAS_A)}`);
+  const kecil = await minta(`?className=${encodeURIComponent(KELAS_B.toLowerCase())}`); // huruf kecil
+  const ganda = await minta(`?className=${KELAS_A}&className=${KELAS_B}`); // parameter dikirim dua kali
   // Urutan benar: soal benar terbanyak dulu; kalau sama, percobaan paling sedikit dulu
   const terurut = semua.data.every((baris, i, daftar) => {
     if (i === 0) return true;
@@ -269,16 +329,18 @@ await skenario("TC-API-11", "Pemeringkatan tanpa dan dengan filter kelas", async
       (atas.solvedCount === baris.solvedCount && atas.tries <= baris.tries)
     );
   });
-  const filterTepat = kelasA.data.length === 1 && kelasA.data[0].userId === siswaA.user.id;
+  const hanya = (r, siswa) => r.data.length === 1 && r.data[0].userId === siswa.user.id;
   return {
     lulus:
       semua.status === 200 &&
-      kelasA.status === 200 &&
-      semua.data.length >= 2 &&
-      semua.data.length <= 20 &&
+      semua.data.length === 20 && // 24 siswa memenuhi syarat, tetapi batasnya 20
       terurut &&
-      filterTepat,
-    aktual: `Tanpa filter: HTTP ${semua.status}, ${semua.data.length} siswa (batas 20), urutan ${terurut ? "sesuai" : "tidak sesuai"}. Dengan filter: HTTP ${kelasA.status}, ${kelasA.data.length} siswa, ${filterTepat ? "hanya kelas yang diminta" : "hasil tidak sesuai filter"}.`,
+      kelasA.status === 200 &&
+      hanya(kelasA, siswaA) &&
+      kecil.status === 200 &&
+      hanya(kecil, siswaB) &&
+      ganda.status === 400,
+    aktual: `Tanpa filter: HTTP ${semua.status}, ${semua.data.length} baris dari ${pengisi.length + 1} siswa uji, urutan ${terurut ? "sesuai" : "tidak sesuai"}, baris pertama solvedCount ${semua.data[0]?.solvedCount} dan tries ${semua.data[0]?.tries}. Filter kelas A: ${kelasA.data.length} baris. Filter kelas B huruf kecil: ${kecil.data.length} baris. className ganda: HTTP ${ganda.status}.`,
   };
 });
 
@@ -290,9 +352,10 @@ const waktu = new Date().toISOString();
 const rekap = `P = ${jumlahLulus}, gagal = ${jumlahSkenario - jumlahLulus}, T = ${jumlahSkenario}, SR = ${sr}%`;
 
 const tabel = [
-  "# Hasil uji API (Tabel 7)",
+  "# Hasil uji API (Table 11)",
   "",
   `Waktu: ${waktu}`,
+  `Commit: ${versi.commit}; Node.js: ${versi.node}; server: ${BASE_URL}`,
   "",
   "| ID | Hasil aktual | Status |",
   "| :---: | ----- | :---: |",
@@ -303,11 +366,11 @@ const tabel = [
 ].join("\n");
 
 await mkdir(FOLDER_HASIL, { recursive: true });
-await writeFile(new URL("tabel-7.md", FOLDER_HASIL), tabel); // untuk disalin ke artikel
+await writeFile(new URL("tabel-11.md", FOLDER_HASIL), tabel); // untuk disalin ke artikel
 await writeFile(
   new URL("log-uji-api.json", FOLDER_HASIL), // bukti lengkap request dan respons
-  JSON.stringify({ waktu, server: BASE_URL, rekap, hasilUji }, null, 2),
+  JSON.stringify({ waktu, versi, server: BASE_URL, rekap, hasilUji }, null, 2),
 );
 console.log(`\n${rekap}`);
-console.log("Hasil tersimpan di tests/hasil/tabel-7.md dan tests/hasil/log-uji-api.json");
+console.log("Hasil tersimpan di tests/hasil/tabel-11.md dan tests/hasil/log-uji-api.json");
 process.exitCode = jumlahLulus === jumlahSkenario ? 0 : 1;
